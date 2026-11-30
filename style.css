@@ -109,3 +109,16 @@ td:last-child,th:last-child{text-align:right}
 .customer-heading .btn-install{display:flex}
 .admin-install{margin:0 0 18px}
 @media(max-width:560px){.admin-install{width:100%}}
+/* v1.5 schedule and order confirmation */
+.admin-page input[type=time],.admin-page select{width:100%;min-height:48px;padding:12px 14px;border:1px solid #414b53;border-radius:13px;background:#171d23;color:#f4f6f4;font:inherit;outline:none}
+.admin-page select:focus,.admin-page input[type=time]:focus{border-color:#16a34a;box-shadow:0 0 0 3px #16a34a18}
+.confirm-panel,.cancel-panel{margin-top:18px;padding:18px;border:1px solid #cfe5d5;border-radius:16px;background:#f2faf4;color:#1e3326;font-family:"Noto Sans Sinhala",sans-serif}
+.confirm-panel h2,.cancel-panel h2{font-size:17px;margin:0 0 10px}
+.confirm-panel p,.cancel-panel p{line-height:1.7;margin-bottom:10px}
+.confirm-panel .muted{color:#64756a}
+.confirm-panel .action-row{margin-top:12px}
+.cancel-panel{border-color:#cfe5d5}
+[hidden]{display:none!important}
+@media(max-width:560px){.settings-grid{grid-template-columns:1fr}.confirm-panel .action-row .btn{width:100%}}
+
+.order-window-notice{font-size:11px;color:#247444;margin:7px 0 0;font-family:"Noto Sans Sinhala",sans-serif}

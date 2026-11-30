@@ -1,28 +1,56 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function withinOrderHours(settings) {
+      // Firestore request.time is UTC. Add 330 minutes for Sri Lanka time.
+      let localMinute = (request.time.hours() * 60 + request.time.minutes() + 330) % 1440;
+      let start = settings.openingMinute;
+      let end = settings.closingMinute;
+      return start < end
+        ? localMinute >= start && localMinute < end
+        : localMinute >= start || localMinute < end;
+    }
 
-    // No-login edition: customer and admin pages both use public access.
-    // Anyone who can open admin.html can view/change/delete orders and settings.
+
     match /settings/activeOrder {
       allow read: if true;
       allow create, update: if
-        request.resource.data.keys().hasAll(['date', 'title', 'isOpen', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['date', 'title', 'isOpen', 'updatedAt'])
+        request.resource.data.keys().hasAll([
+          'date', 'title', 'isOpen', 'openingTime', 'closingTime',
+          'openingMinute', 'closingMinute', 'cancelMinutes', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'date', 'title', 'isOpen', 'openingTime', 'closingTime',
+          'openingMinute', 'closingMinute', 'cancelMinutes', 'updatedAt'
+        ])
         && request.resource.data.date is string
         && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 2
         && request.resource.data.title.size() <= 80
         && request.resource.data.isOpen is bool
+        && request.resource.data.openingTime is string
+        && request.resource.data.closingTime is string
+        && request.resource.data.openingMinute is int
+        && request.resource.data.openingMinute >= 0
+        && request.resource.data.openingMinute < 1440
+        && request.resource.data.closingMinute is int
+        && request.resource.data.closingMinute >= 0
+        && request.resource.data.closingMinute < 1440
+        && request.resource.data.openingMinute != request.resource.data.closingMinute
+        && request.resource.data.cancelMinutes in [1, 2, 3, 5, 10]
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
 
     match /orders/{orderId} {
       allow create: if
-        request.resource.data.keys().hasAll(['name', 'normalizedName', 'quantity', 'orderDate', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['name', 'normalizedName', 'quantity', 'orderDate', 'createdAt'])
+        request.resource.data.keys().hasAll([
+          'name', 'normalizedName', 'quantity', 'orderDate', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'normalizedName', 'quantity', 'orderDate', 'createdAt'
+        ])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.name.size() <= 60
@@ -37,10 +65,11 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/settings/activeOrder)
         && get(/databases/$(database)/documents/settings/activeOrder).data.isOpen == true
         && request.resource.data.orderDate == get(/databases/$(database)/documents/settings/activeOrder).data.date
+        && withinOrderHours(get(/databases/$(database)/documents/settings/activeOrder).data)
         && !exists(/databases/$(database)/documents/orders/$(orderId));
 
-      // Public read is needed by the no-login Admin dashboard.
-      // Public delete is needed by the no-login Admin dashboard.
+      // No-login edition: public read/delete is retained for the current admin page.
+      // Anyone who knows the site can potentially view or delete orders.
       allow read, delete: if true;
       allow update: if false;
     }

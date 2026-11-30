@@ -1,35 +1,49 @@
-FOOD ORDER SYSTEM v1.4 – TWO SEPARATE INSTALLABLE APPS
-=====================================================
+FOOD ORDER SYSTEM v1.5 – CUSTOMER + MANAGEMENT APPS
+===================================================
 
-All files are at ZIP root level (no folders). Replace the repository files with all files in this ZIP.
+ZIP එකේ සියලුම files root එකේ ඇත. Folder එකක් ඇතුළේ නැත.
+පැරණි repository files replace කර මේ ZIP එකේ සියලු files upload කරන්න.
 
-TWO DIFFERENT LINKS
--------------------
-Customer app: https://iroshanekanayake.github.io/food-order-system/
-Management app: https://iroshanekanayake.github.io/food-order-system/admin.html
+APP LINKS
+---------
+Customer: https://iroshanekanayake.github.io/food-order-system/
+Management: https://iroshanekanayake.github.io/food-order-system/admin.html
 
-INSTALL AS TWO SEPARATE APPS
+අලුත් පහසුකම්
+-------------
+1. Management App එකෙන් දිනපතා විවෘත වන වේලාව තෝරන්න.
+2. Management App එකෙන් ඇණවුම් අවසන් වන වේලාව තෝරන්න.
+3. අවසන් වේලාව පසු වූ විට Customer App එකෙන් Submit කිරීම ස්වයංක්‍රීයව නවතී.
+4. Customer App එකේ ඇණවුම් කළ හැකි වේලාව පැහැදිලිව පෙන්වයි.
+5. Admin ට අවශ්‍ය විට වේලාවට පෙරද ඇණවුම් වසා දැමිය හැක.
+6. Customer පළමුව නම සහ ප්‍රමාණය ඇතුළත් කර Preview එකක් බලයි.
+7. දෙවන වරට “ඔව්, ඇණවුම තහවුරු කරන්න” තෝරාගත් පසු පමණක් Order එක Save වේ.
+8. Order එක යැවූ පසු Admin විසින් සකස් කළ මිනිත්තු ගණන ඇතුළත Customer ට එය අවලංගු කළ හැක.
+9. Cancel window එක: 1, 2, 3, 5 හෝ 10 minutes. Default = 2 minutes.
+10. වේලාවන් Sri Lanka time (Asia/Colombo, UTC+05:30) අනුව ගණනය වේ.
+
+GITHUB UPLOAD
+-------------
+1. Repository එකේ පැරණි files replace කර v1.5 ZIP එකේ files සියල්ල upload කරන්න.
+2. Commit changes කරන්න.
+3. GitHub Pages update වූ පසු Customer සහ Management links වෙන වෙනම පරීක්ෂා කරන්න.
+
+FIRESTORE RULES – අනිවාර්යයි
 ----------------------------
-1. First remove/uninstall the older combined Food Order PWA from the phone.
-2. Open the Customer link in Chrome and choose Install app. It installs as “Food Order”.
-3. Open the Management link in Chrome and choose Install app. It installs as “Food Admin”.
-4. Check that two different icons/names appear on the home screen.
+GitHub upload කිරීමෙන් Firebase Rules ස්වයංක්‍රීයව update නොවේ.
+Firebase Console > Firestore Database > Rules වෙත යන්න.
+මෙම ZIP එකේ firestore.rules ගොනුවේ සම්පූර්ණ code එක paste කර Publish කරන්න.
+එසේ නොකළහොත් නව schedule validation සඳහා අලුත් Rules publish කිරීම අනිවාර්යයි.
 
-The pages use separate manifests and unique manifest IDs:
-- customer-manifest.json: customer app identity and start URL
-- admin-manifest.json: management app identity and start URL
-They share the same site/service worker scope because both pages and assets live in one GitHub Pages repository. The distinct manifest IDs make them separate installed apps in browsers supporting manifest IDs.
+වැදගත් ආරක්ෂක සටහන
+-------------------
+මෙය Login නැති සරල සංස්කරණයයි. දැනට පවතින architecture එක අනුව orders read/delete සඳහා public access ඇත.
+ඒ නිසා Management URL එක රහසිගත ආරක්ෂක ක්‍රමයක් නොවේ; URL එක දන්නා අයෙකුට දත්ත බැලීමට හෝ delete කිරීමට හැකිය.
+Customer cancel පහසුකම ද මෙම public delete permission එක භාවිතා කරයි.
+පුද්ගලික හෝ සංවේදී දත්ත සඳහා Login සහිත admin authentication එකක් භාවිතා කළ යුතුය.
 
-For iPhone: open each link separately in Safari > Share > Add to Home Screen. Remove the old combined shortcut first.
-
-FIREBASE
---------
-GitHub upload does not publish Firestore Rules. Publish the firestore.rules file separately in Firebase Console > Firestore Database > Rules.
-
-SECURITY WARNING
-----------------
-This is the no-login version. Anyone with the management URL can use the admin page, and public Firestore rules expose order/settings data and allow the operations defined in firestore.rules. Do not use for confidential data.
-
-FILES
+NOTES
 -----
-All files are at the root of this ZIP. No nested folders.
+- Cancel button එක submit කළ එම browser session එකේ පමණක් පවතී. Page refresh/close කළ පසු එම customerට undo button එක නැවත නොපෙන්වයි. Cancel countdown එක Firestore server-created timestamp එක මත ගණනය වේ.
+- Admin dashboard එකෙන් orders ඕනෑම වේලාවක මකා දැමිය හැක.
+- Firebase Rules publish කළ පසු පමණක් server-side opening/closing time validation ක්‍රියාත්මක වේ.

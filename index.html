@@ -33,6 +33,7 @@
         <p class="muted-label">අද දවසේ කෑම</p>
         <h2 id="orderTitle">ඇණවුම් තොරතුරු ලබාගනිමින්...</h2>
         <p class="muted" id="orderDate"></p>
+        <p class="order-window-notice" id="orderWindowNotice"></p>
       </div>
       <span class="status-pill" id="customerStatus">පරීක්ෂා කරමින්</span>
     </section>
@@ -51,10 +52,24 @@
             <label class="quantity-option"><input type="radio" name="quantity" value="4"><span>4</span></label>
           </div>
         </fieldset>
-        <button class="btn btn-primary btn-full" id="submitButton" type="submit" disabled>ඇණවුම යවන්න</button>
-        <p class="form-note">ඔබගේ නම සහ කෑම ප්‍රමාණය පමණක් ඇතුළත් කරන්න.</p>
+        <button class="btn btn-primary btn-full" id="submitButton" type="submit" disabled>ඇණවුම පරීක්ෂා කරන්න</button>
+        <p class="form-note">Submit කිරීමට පෙර ඔබගේ නම සහ කෑම ප්‍රමාණය නැවත පරීක්ෂා කිරීමට අවස්ථාව ලැබේ.</p>
       </form>
       <div class="message-box" id="formMessage" role="status" aria-live="polite"></div>
+      <section class="confirm-panel" id="confirmPanel" hidden>
+        <h2>ඇණවුම තහවුරු කරන්න</h2>
+        <p id="previewDetails"></p>
+        <p class="muted small">මෙම තොරතුරු නිවැරදි නම් පමණක් අවසන් තහවුරු කිරීම කරන්න.</p>
+        <div class="action-row">
+          <button class="btn btn-primary" id="confirmOrderButton" type="button">ඔව්, ඇණවුම තහවුරු කරන්න</button>
+          <button class="btn btn-warning" id="editOrderButton" type="button">නැවත සංස්කරණය කරන්න</button>
+        </div>
+      </section>
+      <section class="cancel-panel" id="cancelPanel" hidden>
+        <h2>✅ ඇණවුම ලැබුණා</h2>
+        <p id="cancelMessage"></p>
+        <button class="btn btn-warning" id="cancelOrderButton" type="button">ඇණවුම අවලංගු කරන්න</button>
+      </section>
     </section>
     <footer class="customer-footer">ඔබගේ ඇණවුමට ස්තූතියි! ❤️</footer>
   </main>
