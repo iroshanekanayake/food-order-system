@@ -208,8 +208,15 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId
     try {
       const adminSnapshot = await getDoc(doc(db, "admins", user.uid));
       if (!adminSnapshot.exists() || adminSnapshot.data().enabled !== true) {
+        const reason = !adminSnapshot.exists()
+          ? "Firestore admins Collection එකේ මේ UID එකට Document එකක් හමු වුණේ නැහැ."
+          : "Document එක හමු වුණා. නමුත් enabled අගය Boolean true නොවේ.";
+        message(
+          "loginMessage",
+          `${reason}\\n\\nAuthentication UID: ${user.uid}\\n\\nFirestore admins / Document ID එක මේ UID එකට හරියටම සමානද සහ enabled = true (Boolean) ද කියලා පරීක්ෂා කරන්න.`,
+          true
+        );
         await signOut(auth);
-        message("loginMessage", "මෙම ගිණුමට Admin අවසරය ලබාදී නැහැ. Admin UID එක Firestore admins Collection එකේ පරීක්ෂා කරන්න.", true);
         return;
       }
       $("loginPanel").classList.add("hidden");
@@ -217,9 +224,13 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId
       $("logoutButton").classList.remove("hidden");
       await refreshAll();
     } catch (error) {
-      console.error(error);
+      console.error("Admin verification failed:", error);
+      message(
+        "loginMessage",
+        `Admin අවසරය තහවුරු කළ නොහැක.\\nError: ${error.code || error.message}\\nAuthentication UID: ${user.uid}\\nFirestore admins/{UID} read permission සහ Rules පරීක්ෂා කරන්න.`,
+        true
+      );
       await signOut(auth);
-      message("loginMessage", "Admin අවසරය තහවුරු කළ නොහැක. Firestore Rules පරීක්ෂා කරන්න.", true);
     }
   });
 }
