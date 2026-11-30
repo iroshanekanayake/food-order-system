@@ -64,7 +64,7 @@ async function confirmOrder() {
   try {
     const ref = doc(db, "orders", order.id);
     await setDoc(ref, {
-      name: order.name, normalizedName: order.normalizedName, quantity: order.quantity,
+      name: order.name, normalizedName: order.normalizedName, phone: order.phone, quantity: order.quantity,
       orderDate: activeOrder.date, createdAt: serverTimestamp()
     });
     submittedOrderRef = ref;
@@ -98,13 +98,15 @@ if (!configIsReady()) {
       event.preventDefault();
       if (!canOrderNow()) { showMessage("දැනට ඇණවුම් භාරගන්නේ නැහැ. " + (activeOrder ? orderWindowText(activeOrder) : ""), "error"); return; }
       const name = $("customerName").value.trim().replace(/\s+/g, " ");
+      const phone = $("customerPhone").value.replace(/\D/g, "");
       const quantity = Number(new FormData(form).get("quantity"));
       if (name.length < 2) return showMessage("කරුණාකර නිවැරදි නමක් ඇතුළත් කරන්න.", "error");
+      if (!/^07[0-9]{8}$/.test(phone)) return showMessage("කරුණාකර 07XXXXXXXX ආකාරයට නිවැරදි දුරකථන අංකයක් ඇතුළත් කරන්න.", "error");
       if (![1,2,3,4].includes(quantity)) return showMessage("කෑම ප්‍රමාණය තෝරන්න.", "error");
       const normalizedName = name.toLocaleLowerCase("si-LK");
-      const id = await sha256(`${activeOrder.date}|${normalizedName}`);
-      pendingOrder = { id, name, normalizedName, quantity };
-      $("previewDetails").textContent = `නම: ${name} | කෑම ප්‍රමාණය: ${quantity}`;
+      const id = await sha256(`${activeOrder.date}|${normalizedName}|${phone}`);
+      pendingOrder = { id, name, normalizedName, phone, quantity };
+      $("previewDetails").textContent = `නම: ${name} | දුරකථන අංකය: ${phone} | කෑම ප්‍රමාණය: ${quantity}`;
       $("confirmPanel").hidden = false; $("confirmPanel").scrollIntoView({ behavior: "smooth", block: "center" });
       showMessage("තහවුරු කිරීමට පෙර ඇණවුම පරීක්ෂා කරන්න.");
     });

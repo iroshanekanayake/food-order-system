@@ -46,14 +46,16 @@ service cloud.firestore {
     match /orders/{orderId} {
       allow create: if
         request.resource.data.keys().hasAll([
-          'name', 'normalizedName', 'quantity', 'orderDate', 'createdAt'
+          'name', 'normalizedName', 'phone', 'quantity', 'orderDate', 'createdAt'
         ])
         && request.resource.data.keys().hasOnly([
-          'name', 'normalizedName', 'quantity', 'orderDate', 'createdAt'
+          'name', 'normalizedName', 'phone', 'quantity', 'orderDate', 'createdAt'
         ])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^07[0-9]{8}$')
         && request.resource.data.normalizedName is string
         && request.resource.data.normalizedName.size() >= 2
         && request.resource.data.normalizedName.size() <= 60

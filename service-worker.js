@@ -1,35 +1,44 @@
-const CACHE_NAME = "food-order-pwa-v1.5";
+const CACHE_NAME = 'food-order-pwa-v1.6';
 const APP_SHELL = [
-  "./", "./index.html", "./admin.html", "./style.css",
-  "./customer.js", "./admin.js", "./firebase-config.js", "./pwa.js",
-  "./customer-manifest.json", "./admin-manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./admin-icon-192.png", "./admin-icon-512.png", "./admin-icon-maskable-512.png"
+  './', './index.html', './admin.html', './style.css',
+  './customer.js', './admin.js', './firebase-config.js', './pwa.js',
+  './customer-manifest.json', './admin-manifest.json', './icon.svg',
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png',
+  './admin-icon-192.png', './admin-icon-512.png', './admin-icon-maskable-512.png'
 ];
 
-self.addEventListener("install", event => {
+self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
-  self.skipWaiting();
+  // Do not skip waiting automatically. The page displays an Update button first.
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(key => key.startsWith("food-order-pwa-") && key !== CACHE_NAME)
-      .map(key => caches.delete(key))
-  )));
-  self.clients.claim();
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-self.addEventListener("fetch", event => {
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith('food-order-pwa-') && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
-  event.respondWith(caches.match(request).then(cached => {
-    const network = fetch(request).then(response => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-      }
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Network-first for app documents/scripts/styles so updated files are used as soon as activated.
+  const isAppFile = /\.(html|js|css|json)$/.test(url.pathname) || url.pathname.endsWith('/');
+  if (isAppFile) {
+    event.respondWith(fetch(request).then(response => {
+      if (response && response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
       return response;
-    }).catch(() => cached);
-    return cached || network;
-  }));
+    }).catch(() => caches.match(request)));
+    return;
+  }
+  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+    if (response && response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+    return response;
+  })));
 });

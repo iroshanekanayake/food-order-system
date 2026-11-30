@@ -26,9 +26,6 @@
       </div>
       
     </header>
-    <button class="btn btn-install admin-install" id="installAppButton" type="button">📲 App එක Install කරන්න</button>
-
-    <p class="message-box" id="adminMessage" role="status" aria-live="polite"></p>
 
     <div id="dashboard">
       <section class="card settings-card">
@@ -64,8 +61,7 @@
         <div class="section-heading">
           <div><h2>📋 අද ලැබුණු ඇණවුම්</h2><p class="muted" id="listDateLabel">දිනය තෝරන්න</p></div>
           <div class="action-row compact">
-            <button class="btn btn-soft" id="csvButton" type="button">Excel / CSV</button>
-            <button class="btn btn-soft" id="pdfButton" type="button">PDF / Print</button>
+            <button class="btn btn-soft" id="imageButton" type="button">🖼️ Image / WhatsApp</button>
           </div>
         </div>
         <div class="search-row">
@@ -74,15 +70,16 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>නම</th><th>ප්‍රමාණය</th><th class="no-print">ක්‍රියා</th></tr></thead>
-            <tbody id="ordersBody"><tr><td colspan="4" class="empty-cell">ඇණවුම් තවම නැත.</td></tr></tbody>
+            <thead><tr><th>#</th><th>නම</th><th>දුරකථන අංකය</th><th>ප්‍රමාණය</th><th class="no-print">ක්‍රියා</th></tr></thead>
+            <tbody id="ordersBody"><tr><td colspan="5" class="empty-cell">ඇණවුම් තවම නැත.</td></tr></tbody>
           </table>
         </div>
         <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.5</footer>
+    <footer class="admin-footer">Food Order System · Version 1.6</footer>
   </main>
+  <div class="update-overlay" id="updateOverlay" hidden><div class="update-dialog"><div class="update-icon">⬆️</div><h2>අලුත් Update එකක් තිබේ!</h2><p>Food Order Management App එකේ අලුත් සංස්කරණයක් සූදානම්. දැන් Update කරන්නද?</p><div class="action-row"><button class="btn btn-primary" id="applyUpdateButton" type="button">දැන් Update කරන්න</button><button class="btn btn-soft" id="laterUpdateButton" type="button">පසුව</button></div></div></div>
   <script type="module" src="./admin.js"></script>
   <script src="./pwa.js" defer></script>
 </body>

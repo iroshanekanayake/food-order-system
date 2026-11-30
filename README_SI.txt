@@ -1,4 +1,4 @@
-FOOD ORDER SYSTEM v1.5 – CUSTOMER + MANAGEMENT APPS
+FOOD ORDER SYSTEM v1.6 – CUSTOMER + MANAGEMENT APPS
 ===================================================
 
 ZIP එකේ සියලුම files root එකේ ඇත. Folder එකක් ඇතුළේ නැත.
@@ -21,10 +21,14 @@ Management: https://iroshanekanayake.github.io/food-order-system/admin.html
 8. Order එක යැවූ පසු Admin විසින් සකස් කළ මිනිත්තු ගණන ඇතුළත Customer ට එය අවලංගු කළ හැක.
 9. Cancel window එක: 1, 2, 3, 5 හෝ 10 minutes. Default = 2 minutes.
 10. වේලාවන් Sri Lanka time (Asia/Colombo, UTC+05:30) අනුව ගණනය වේ.
+11. Customer නම සමඟ 07XXXXXXXX ආකාරයේ දුරකථන අංකය අනිවාර්යයෙන් ලබාගනී.
+12. Management App එකේ Image / WhatsApp බොත්තමෙන් අද ඇණවුම් PNG රූපයක් ලෙස සකස් කර Android Share Sheet හරහා WhatsApp වෙත යැවිය හැක.
+13. App එකට අලුත් Version එකක් ලැබුණු විට Update notification එකක් පෙන්වයි. “දැන් Update කරන්න” තෝරාගත් පසු App එක reload වේ.
+14. Management Dashboard එකේ Install බොත්තම, Save success status line, Excel/CSV සහ PDF/Print බොත්තම් ඉවත් කර ඇත.
 
 GITHUB UPLOAD
 -------------
-1. Repository එකේ පැරණි files replace කර v1.5 ZIP එකේ files සියල්ල upload කරන්න.
+1. Repository එකේ පැරණි files replace කර v1.6 ZIP එකේ files සියල්ල upload කරන්න.
 2. Commit changes කරන්න.
 3. GitHub Pages update වූ පසු Customer සහ Management links වෙන වෙනම පරීක්ෂා කරන්න.
 
@@ -33,6 +37,7 @@ FIRESTORE RULES – අනිවාර්යයි
 GitHub upload කිරීමෙන් Firebase Rules ස්වයංක්‍රීයව update නොවේ.
 Firebase Console > Firestore Database > Rules වෙත යන්න.
 මෙම ZIP එකේ firestore.rules ගොනුවේ සම්පූර්ණ code එක paste කර Publish කරන්න.
+මෙම Version එකේ දුරකථන අංකය අනිවාර්ය බැවින් අලුත් Rules Publish කිරීම අත්‍යවශ්‍යයි.
 එසේ නොකළහොත් නව schedule validation සඳහා අලුත් Rules publish කිරීම අනිවාර්යයි.
 
 වැදගත් ආරක්ෂක සටහන

@@ -11,10 +11,8 @@ let selectedDate = "";
 const DEFAULTS = { openingTime: "07:00", closingTime: "10:00", cancelMinutes: 2 };
 
 function message(text, error = false) {
-  const el = $("adminMessage");
-  if (!el) return;
-  el.textContent = text;
-  el.className = `message-box ${error ? "message-error" : "message-success"}`;
+  // Success status banners were removed to keep the dashboard compact.
+  if (error) alert(text);
 }
 function sriLankaToday() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -48,11 +46,11 @@ function updateStats() {
 }
 function renderOrders() {
   const search = $("searchInput").value.trim().toLocaleLowerCase("si-LK");
-  const filtered = orders.filter(order => (order.name || "").toLocaleLowerCase("si-LK").includes(search));
+  const filtered = orders.filter(order => `${order.name || ""} ${order.phone || ""}`.toLocaleLowerCase("si-LK").includes(search));
   $("ordersBody").innerHTML = filtered.length ? filtered.map((order, index) => `
-    <tr><td>${index + 1}</td><td>${escapeHtml(order.name)}</td><td>${Number(order.quantity)}</td>
+    <tr><td>${index + 1}</td><td>${escapeHtml(order.name)}</td><td>${escapeHtml(order.phone || "—")}</td><td>${Number(order.quantity)}</td>
     <td class="no-print"><button class="btn row-delete" type="button" data-delete="${escapeHtml(order.id)}">මකන්න</button></td></tr>`).join("")
-    : `<tr><td colspan="4" class="empty-cell">ඇණවුම් හමු නොවීය.</td></tr>`;
+    : `<tr><td colspan="5" class="empty-cell">ඇණවුම් හමු නොවීය.</td></tr>`;
   $("ordersBody").querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => removeOrder(button.dataset.delete)));
   updateStats();
 }
@@ -99,12 +97,49 @@ async function refreshAll() {
   try { await loadSettings(); listenForOrders($("activeDate").value || sriLankaToday()); message("Admin පාලක පිටුව සූදානම්."); }
   catch (error) { console.error(error); message("Dashboard දත්ත ලබාගැනීමට නොහැකි වුණා. Firebase Rules සහ Configuration පරීක්ෂා කරන්න. " + error.message, true); }
 }
-function downloadCsv() {
-  const rows = [["No", "Name", "Quantity"], ...orders.map((o, i) => [i + 1, o.name, o.quantity])];
-  const safe = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
-  const blob = new Blob(["\uFEFF" + rows.map(r => r.map(safe).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8;" });
+async function downloadOrderImage() {
+  const rows = orders.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "", "si"));
+  if (!rows.length) return alert("රූපයක් සෑදීමට ඇණවුම් කිසිවක් නැහැ.");
+  if (document.fonts?.ready) await document.fonts.ready;
+  const width = 1080, pad = 64, rowHeight = 78, headerHeight = 330;
+  const height = 530 + rows.length * rowHeight;
+  const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#f5f7f5"; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#123b2b"; ctx.fillRect(0, 0, width, 245);
+  ctx.fillStyle = "#b9f2cd"; ctx.font = "700 25px Inter, sans-serif"; ctx.fillText("FOOD ORDER MANAGEMENT", pad, 66);
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 48px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("අද ලැබුණු කෑම ඇණවුම්", pad, 137);
+  ctx.font = "500 27px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(`දිනය: ${selectedDate || sriLankaToday()}`, pad, 194);
+  const mealTitle = activeOrder?.title || "දෛනික කෑම ඇණවුම්";
+  ctx.fillStyle = "#25352c"; ctx.font = "700 31px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(mealTitle, pad, 300);
+  ctx.fillStyle = "#e2eee6"; ctx.fillRect(pad, 350, width - pad * 2, 68);
+  ctx.fillStyle = "#24543a"; ctx.font = "700 24px 'Noto Sans Sinhala', sans-serif";
+  ctx.fillText("අංකය", pad + 15, 394); ctx.fillText("නම", pad + 125, 394); ctx.fillText("දුරකථන අංකය", 660, 394); ctx.fillText("ප්‍රමාණය", 930, 394);
+  rows.forEach((order, index) => {
+    const y = 418 + index * rowHeight;
+    ctx.fillStyle = index % 2 ? "#ffffff" : "#edf3ef"; ctx.fillRect(pad, y, width - pad * 2, rowHeight);
+    ctx.fillStyle = "#202923"; ctx.font = "600 25px Inter, 'Noto Sans Sinhala', sans-serif";
+    ctx.fillText(String(index + 1), pad + 20, y + 48);
+    ctx.font = "600 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(String(order.name || "").slice(0, 24), pad + 125, y + 48);
+    ctx.font = "500 23px Inter, sans-serif"; ctx.fillText(String(order.phone || "—"), 660, y + 48);
+    ctx.font = "700 26px Inter, sans-serif"; ctx.fillText(String(order.quantity || 0), 955, y + 48);
+  });
+  const totalMeals = rows.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const footerY = 418 + rows.length * rowHeight + 48;
+  ctx.fillStyle = "#123b2b"; ctx.font = "700 25px 'Noto Sans Sinhala', sans-serif";
+  ctx.fillText(`මුළු ඇණවුම්: ${rows.length}    |    මුළු කෑම ප්‍රමාණය: ${totalMeals}`, pad, footerY);
+  ctx.fillStyle = "#6d786f"; ctx.font = "400 18px Inter, sans-serif"; ctx.fillText("Food Order System", pad, height - 35);
+
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (!blob) return alert("රූපය සෑදීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.");
+  const file = new File([blob], `food-orders-${selectedDate || sriLankaToday()}.png`, { type: "image/png" });
+  if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+    try { await navigator.share({ title: "අද කෑම ඇණවුම්", text: `දිනය: ${selectedDate}`, files: [file] }); return; }
+    catch (error) { if (error.name === "AbortError") return; }
+  }
   const url = URL.createObjectURL(blob), a = document.createElement("a");
-  a.href = url; a.download = `food-orders-${selectedDate || sriLankaToday()}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  alert("ඇණවුම් රූපය Download කළා. දැන් WhatsApp එකට Upload කරන්න.");
 }
 async function copyCustomerLink() {
   const link = new URL("./index.html", window.location.href).href;
@@ -139,8 +174,7 @@ $("toggleOrdersButton").addEventListener("click", async () => {
 $("activeDate").addEventListener("change", e => listenForOrders(e.target.value));
 $("searchInput").addEventListener("input", renderOrders);
 $("refreshButton").addEventListener("click", () => listenForOrders($("activeDate").value || sriLankaToday()));
-$("csvButton").addEventListener("click", downloadCsv);
-$("pdfButton").addEventListener("click", () => window.print());
+$("imageButton").addEventListener("click", downloadOrderImage);
 $("copyLinkButton").addEventListener("click", copyCustomerLink);
 setInterval(updateOrderStatus, 15000);
 

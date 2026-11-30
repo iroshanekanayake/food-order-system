@@ -22,7 +22,7 @@ h1,h2,p{margin-top:0}
 .status-pill.closed{background:#fff0e9;color:#b54708}
 .form-card{padding:24px 22px}
 label,legend{display:block;font-family:"Noto Sans Sinhala",sans-serif;font-weight:700;font-size:15px;margin-bottom:11px}
-input[type=text],input[type=email],input[type=password],input[type=date],input[type=search]{width:100%;border:1px solid #dedfdb;border-radius:15px;padding:14px 16px;outline:none;background:#fff;color:#202124;min-height:50px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],input[type=tel]{width:100%;border:1px solid #dedfdb;border-radius:15px;padding:14px 16px;outline:none;background:#fff;color:#202124;min-height:50px}
 input:focus{border-color:#16a34a;box-shadow:0 0 0 3px #16a34a14}
 #customerName{font-family:"Noto Sans Sinhala",sans-serif;margin-bottom:23px}
 fieldset{border:0;padding:0;margin:0 0 24px}
@@ -122,3 +122,15 @@ td:last-child,th:last-child{text-align:right}
 @media(max-width:560px){.settings-grid{grid-template-columns:1fr}.confirm-panel .action-row .btn{width:100%}}
 
 .order-window-notice{font-size:11px;color:#247444;margin:7px 0 0;font-family:"Noto Sans Sinhala",sans-serif}
+
+/* v1.6 compact dashboard, contact number and in-app update prompt */
+#customerPhone{font-family:Inter,sans-serif;margin-bottom:23px;letter-spacing:1px}
+.update-overlay{position:fixed;inset:0;z-index:9999;background:#101820b8;display:grid;place-items:center;padding:20px}
+.update-overlay[hidden]{display:none}
+.update-dialog{width:min(100%,420px);background:#fff;color:#202923;border-radius:22px;padding:26px;box-shadow:0 20px 70px #0005;text-align:center}
+.update-dialog h2{font-size:21px;margin:8px 0 10px;font-family:"Noto Sans Sinhala",sans-serif}
+.update-dialog p{color:#657168;line-height:1.7;font-family:"Noto Sans Sinhala",sans-serif;font-size:14px}
+.update-icon{font-size:38px}
+.update-dialog .action-row{justify-content:center}
+.update-dialog .btn{flex:1}
+@media(max-width:560px){.orders-card .action-row.compact{width:100%}.orders-card .action-row.compact .btn{width:100%}}
