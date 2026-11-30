@@ -1,8 +1,8 @@
-const CACHE_NAME = "food-order-pwa-v1.3";
+const CACHE_NAME = "food-order-pwa-v1.4";
 const APP_SHELL = [
   "./", "./index.html", "./admin.html", "./style.css",
   "./customer.js", "./admin.js", "./firebase-config.js", "./pwa.js",
-  "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"
+  "./customer-manifest.json", "./admin-manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./admin-icon-192.png", "./admin-icon-512.png", "./admin-icon-maskable-512.png"
 ];
 
 self.addEventListener("install", event => {
