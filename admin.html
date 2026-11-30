@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171b20">
+  <title>Food Order | Admin Dashboard</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="admin-page">
+  <main class="admin-wrap">
+    <header class="admin-header">
+      <div>
+        <p class="eyebrow">FOOD ORDER MANAGEMENT</p>
+        <h1>🍱 Admin Dashboard</h1>
+        <p class="muted">ඔබගේ දෛනික කෑම ඇණවුම් පාලනය කරන්න</p>
+      </div>
+      <button class="btn btn-outline hidden" id="logoutButton">Logout</button>
+    </header>
+
+    <section class="card login-card" id="loginPanel">
+      <h2>Admin Login</h2>
+      <p class="muted">අවසරලත් පරිපාලක ගිණුමෙන් ඇතුළු වන්න.</p>
+      <form id="loginForm">
+        <label for="adminEmail">Email</label>
+        <input id="adminEmail" type="email" autocomplete="username" required>
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" required>
+        <button class="btn btn-primary btn-full" type="submit">Login</button>
+      </form>
+      <p class="message-box" id="loginMessage" role="status"></p>
+    </section>
+
+    <div id="dashboard" class="hidden">
+      <section class="card settings-card">
+        <div class="section-heading">
+          <div><h2>අද ඇණවුම් සැකසුම්</h2><p class="muted">Customer Form එකේ පෙන්වන දිනය සහ තත්ත්වය</p></div>
+          <span class="status-pill" id="orderStatus">තත්ත්වය</span>
+        </div>
+        <div class="settings-grid">
+          <div><label for="activeDate">ඇණවුම් දිනය</label><input id="activeDate" type="date"></div>
+          <div><label for="activeTitle">කෑම විස්තරය</label><input id="activeTitle" type="text" maxlength="80" placeholder="උදා: හෙට දවල් බත් පැකට්"></div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-primary" id="saveSettingsButton">සැකසුම් Save කරන්න</button>
+          <button class="btn btn-warning" id="toggleOrdersButton">ඇණවුම් වසා දමන්න</button>
+        </div>
+        <p class="muted small">ඇණවුම් වසා දැමූ විට පාරිභෝගිකයන්ට අලුත් ඇණවුම් යැවිය නොහැක.</p>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card"><span>මුළු ඇණවුම්</span><strong id="totalPeople">0</strong><small>පුද්ගලයන්</small></article>
+        <article class="stat-card stat-green"><span>මුළු කෑම ප්‍රමාණය</span><strong id="totalMeals">0</strong><small>කෑම පැකට්</small></article>
+      </section>
+
+      <section class="card orders-card">
+        <div class="section-heading">
+          <div><h2>📋 Food Orders</h2><p class="muted" id="listDateLabel">දිනය තෝරන්න</p></div>
+          <div class="action-row compact">
+            <button class="btn btn-soft" id="csvButton">CSV</button>
+            <button class="btn btn-soft" id="pdfButton">PDF / Print</button>
+          </div>
+        </div>
+        <div class="search-row">
+          <input id="searchInput" type="search" placeholder="නම අනුව සොයන්න...">
+          <button class="btn btn-soft" id="refreshButton">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>නම</th><th>ප්‍රමාණය</th><th class="no-print">ක්‍රියා</th></tr></thead>
+            <tbody id="ordersBody"><tr><td colspan="4" class="empty-cell">ඇණවුම් තවම නැත.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="muted small" id="listMessage"></p>
+      </section>
+    </div>
+    <footer class="admin-footer">Food Order System · Version 1.0</footer>
+  </main>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <title>Food Order | කෑම ඇණවුම් කිරීම</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="customer-page">
+  <main class="customer-wrap">
+    <div class="brand-mark">🍱</div>
+    <header class="customer-heading">
+      <p class="eyebrow">FOOD ORDER REGISTRATION</p>
+      <h1>Food Order</h1>
+      <p class="subtitle">කෑම ඇණවුම් කිරීම</p>
+    </header>
+
+    <section class="order-info card" id="orderInfo">
+      <span class="status-dot"></span>
+      <div>
+        <p class="muted-label">ඇණවුම් දිනය</p>
+        <h2 id="orderTitle">ඇණවුම් තොරතුරු ලබාගනිමින්...</h2>
+        <p class="muted" id="orderDate"></p>
+      </div>
+    </section>
+
+    <section class="form-card card">
+      <form id="orderForm">
+        <label for="customerName">ඔබගේ නම ඇතුළත් කරන්න</label>
+        <input id="customerName" name="customerName" type="text" maxlength="60"
+               autocomplete="name" placeholder="ඔබගේ සම්පූර්ණ නම" required>
+        <fieldset>
+          <legend>කෑම ප්‍රමාණය</legend>
+          <div class="quantity-options">
+            <label class="quantity-option"><input type="radio" name="quantity" value="1" checked><span>1</span></label>
+            <label class="quantity-option"><input type="radio" name="quantity" value="2"><span>2</span></label>
+            <label class="quantity-option"><input type="radio" name="quantity" value="3"><span>3</span></label>
+            <label class="quantity-option"><input type="radio" name="quantity" value="4"><span>4</span></label>
+          </div>
+        </fieldset>
+        <button class="btn btn-primary btn-full" id="submitButton" type="submit">Submit Order</button>
+        <p class="form-note">ඔබගේ ඇණවුම නිවැරදි බව තහවුරු කර Submit කරන්න.</p>
+      </form>
+      <div class="message-box" id="formMessage" role="status" aria-live="polite"></div>
+    </section>
+
+    <footer class="customer-footer">ස්තූතියි! ❤️</footer>
+  </main>
+  <script type="module" src="./customer.js"></script>
+</body>
+</html>
