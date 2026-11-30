@@ -3,26 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7f5">
+  <meta name="theme-color" content="#f7f8f6">
+  <meta name="description" content="දෛනික කෑම ඇණවුම් කිරීමේ පද්ධතිය">
   <title>Food Order | කෑම ඇණවුම් කිරීම</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body class="customer-page">
   <main class="customer-wrap">
-    <div class="brand-mark">🍱</div>
     <header class="customer-heading">
-      <p class="eyebrow">FOOD ORDER REGISTRATION</p>
+      <div class="brand-mark" aria-hidden="true">🍱</div>
+      <p class="eyebrow">DAILY FOOD ORDER</p>
       <h1>Food Order</h1>
       <p class="subtitle">කෑම ඇණවුම් කිරීම</p>
     </header>
 
-    <section class="order-info card" id="orderInfo">
-      <span class="status-dot"></span>
-      <div>
-        <p class="muted-label">ඇණවුම් දිනය</p>
+    <section class="order-info card" aria-live="polite">
+      <span class="status-dot" id="statusDot"></span>
+      <div class="order-info-copy">
+        <p class="muted-label">අද දවසේ කෑම</p>
         <h2 id="orderTitle">ඇණවුම් තොරතුරු ලබාගනිමින්...</h2>
         <p class="muted" id="orderDate"></p>
       </div>
+      <span class="status-pill" id="customerStatus">පරීක්ෂා කරමින්</span>
     </section>
 
     <section class="form-card card">
@@ -39,13 +44,12 @@
             <label class="quantity-option"><input type="radio" name="quantity" value="4"><span>4</span></label>
           </div>
         </fieldset>
-        <button class="btn btn-primary btn-full" id="submitButton" type="submit">Submit Order</button>
-        <p class="form-note">ඔබගේ ඇණවුම නිවැරදි බව තහවුරු කර Submit කරන්න.</p>
+        <button class="btn btn-primary btn-full" id="submitButton" type="submit" disabled>ඇණවුම යවන්න</button>
+        <p class="form-note">ඔබගේ නම සහ කෑම ප්‍රමාණය පමණක් ඇතුළත් කරන්න.</p>
       </form>
       <div class="message-box" id="formMessage" role="status" aria-live="polite"></div>
     </section>
-
-    <footer class="customer-footer">ස්තූතියි! ❤️</footer>
+    <footer class="customer-footer">ඔබගේ ඇණවුමට ස්තූතියි! ❤️</footer>
   </main>
   <script type="module" src="./customer.js"></script>
 </body>

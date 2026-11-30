@@ -6,6 +6,7 @@
       "firestore.rules",
       "firestore.indexes.json",
       "README_SI.txt",
+      ".nojekyll",
       "**/.*",
       "**/node_modules/**"
     ]

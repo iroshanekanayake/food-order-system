@@ -1,5 +1,5 @@
-// Firebase Web App configuration for Food Order System.
-// This is a public client-side Firebase config; never put service-account private keys here.
+// Firebase Web App configuration. This client config is public by design.
+// Never add Firebase service-account private keys or passwords to this file.
 export const firebaseConfig = {
   apiKey: "AIzaSyBuhXnBUq-zzuinTIBA7SmgWoNnBzQKDgw",
   authDomain: "food-order-system-303f3.firebaseapp.com",

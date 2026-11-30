@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171b20">
   <title>Food Order | Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body class="admin-page">
@@ -13,9 +16,9 @@
       <div>
         <p class="eyebrow">FOOD ORDER MANAGEMENT</p>
         <h1>🍱 Admin Dashboard</h1>
-        <p class="muted">ඔබගේ දෛනික කෑම ඇණවුම් පාලනය කරන්න</p>
+        <p class="muted">දෛනික කෑම ඇණවුම් පාලනය</p>
       </div>
-      <button class="btn btn-outline hidden" id="logoutButton">Logout</button>
+      <button class="btn btn-outline hidden" id="logoutButton" type="button">Logout</button>
     </header>
 
     <section class="card login-card" id="loginPanel">
@@ -26,26 +29,30 @@
         <input id="adminEmail" type="email" autocomplete="username" required>
         <label for="adminPassword">Password</label>
         <input id="adminPassword" type="password" autocomplete="current-password" required>
-        <button class="btn btn-primary btn-full" type="submit">Login</button>
+        <button class="btn btn-primary btn-full" id="loginButton" type="submit">Login</button>
       </form>
-      <p class="message-box" id="loginMessage" role="status"></p>
+      <p class="message-box" id="loginMessage" role="status" aria-live="polite"></p>
     </section>
 
     <div id="dashboard" class="hidden">
       <section class="card settings-card">
         <div class="section-heading">
-          <div><h2>අද ඇණවුම් සැකසුම්</h2><p class="muted">Customer Form එකේ පෙන්වන දිනය සහ තත්ත්වය</p></div>
-          <span class="status-pill" id="orderStatus">තත්ත්වය</span>
+          <div>
+            <h2>අද ඇණවුම් සැකසුම්</h2>
+            <p class="muted">පාරිභෝගික Form එකේ පෙන්වන දිනය සහ කෑම වර්ගය</p>
+          </div>
+          <span class="status-pill" id="orderStatus">ඇණවුම් වසා ඇත</span>
         </div>
         <div class="settings-grid">
           <div><label for="activeDate">ඇණවුම් දිනය</label><input id="activeDate" type="date"></div>
-          <div><label for="activeTitle">කෑම විස්තරය</label><input id="activeTitle" type="text" maxlength="80" placeholder="උදා: හෙට දවල් බත් පැකට්"></div>
+          <div><label for="activeTitle">අද තිබෙන කෑම</label><input id="activeTitle" type="text" maxlength="80" placeholder="උදා: දවල් බත් පැකට්"></div>
         </div>
         <div class="action-row">
-          <button class="btn btn-primary" id="saveSettingsButton">සැකසුම් Save කරන්න</button>
-          <button class="btn btn-warning" id="toggleOrdersButton">ඇණවුම් වසා දමන්න</button>
+          <button class="btn btn-primary" id="saveSettingsButton" type="button">සැකසුම් Save කරන්න</button>
+          <button class="btn btn-warning" id="toggleOrdersButton" type="button">ඇණවුම් විවෘත කරන්න</button>
+          <button class="btn btn-soft" id="copyLinkButton" type="button">Customer Link Copy</button>
         </div>
-        <p class="muted small">ඇණවුම් වසා දැමූ විට පාරිභෝගිකයන්ට අලුත් ඇණවුම් යැවිය නොහැක.</p>
+        <p class="muted small">දිනය සහ කෑම විස්තරය Save කර, පසුව ඇණවුම් විවෘත කරන්න. වසා දැමූ විට අලුත් ඇණවුම් භාරගන්නේ නැත.</p>
       </section>
 
       <section class="stats-grid">
@@ -55,15 +62,15 @@
 
       <section class="card orders-card">
         <div class="section-heading">
-          <div><h2>📋 Food Orders</h2><p class="muted" id="listDateLabel">දිනය තෝරන්න</p></div>
+          <div><h2>📋 අද ලැබුණු ඇණවුම්</h2><p class="muted" id="listDateLabel">දිනය තෝරන්න</p></div>
           <div class="action-row compact">
-            <button class="btn btn-soft" id="csvButton">CSV</button>
-            <button class="btn btn-soft" id="pdfButton">PDF / Print</button>
+            <button class="btn btn-soft" id="csvButton" type="button">Excel / CSV</button>
+            <button class="btn btn-soft" id="pdfButton" type="button">PDF / Print</button>
           </div>
         </div>
         <div class="search-row">
           <input id="searchInput" type="search" placeholder="නම අනුව සොයන්න...">
-          <button class="btn btn-soft" id="refreshButton">Refresh</button>
+          <button class="btn btn-soft" id="refreshButton" type="button">Refresh</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -71,10 +78,10 @@
             <tbody id="ordersBody"><tr><td colspan="4" class="empty-cell">ඇණවුම් තවම නැත.</td></tr></tbody>
           </table>
         </div>
-        <p class="muted small" id="listMessage"></p>
+        <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.0</footer>
+    <footer class="admin-footer">Food Order System · Version 1.1</footer>
   </main>
   <script type="module" src="./admin.js"></script>
 </body>

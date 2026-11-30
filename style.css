@@ -1,54 +1,62 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
-:root{font-family:Inter,"Noto Sans Sinhala",sans-serif;color:#202124;background:#f7f7f5;font-synthesis:none}
 *{box-sizing:border-box}
+:root{font-family:Inter,"Noto Sans Sinhala",sans-serif;color:#202522;background:#f7f8f6;font-synthesis:none}
 body{margin:0;min-height:100vh}
 button,input{font:inherit}
-.customer-page{background:linear-gradient(180deg,#fff 0,#f7f7f5 55%);padding:30px 16px}
+.customer-page{background:linear-gradient(180deg,#fff 0,#f5f7f4 100%);padding:28px 15px}
 .customer-wrap{width:min(100%,470px);margin:0 auto}
-.brand-mark{width:66px;height:66px;border-radius:22px;background:#fff;box-shadow:0 8px 28px #1b28120f;display:grid;place-items:center;font-size:34px;margin:0 auto 14px}
 .customer-heading{text-align:center;margin-bottom:22px}
+.brand-mark{width:66px;height:66px;border-radius:22px;background:#fff;box-shadow:0 8px 28px #1b28120f;display:grid;place-items:center;font-size:34px;margin:0 auto 13px}
 .eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#87918b;margin:0 0 8px}
 h1,h2,p{margin-top:0}
 .customer-heading h1{font-size:29px;margin:0 0 4px;font-weight:800}
-.subtitle{font-family:"Noto Sans Sinhala",sans-serif;color:#737b75;margin:0;font-weight:600}
-.card{background:#fff;border:1px solid #e9eae7;border-radius:22px;box-shadow:0 8px 28px #18200d08}
-.order-info{display:flex;align-items:center;gap:14px;padding:18px;margin-bottom:16px}
+.subtitle{color:#737b75;margin:0;font-weight:600;font-family:"Noto Sans Sinhala",sans-serif}
+.card{background:#fff;border:1px solid #e8ebe7;border-radius:22px;box-shadow:0 8px 28px #18200d08}
+.order-info{display:flex;align-items:center;gap:14px;padding:17px;margin-bottom:15px}
+.order-info-copy{flex:1;min-width:0}
 .status-dot{width:11px;height:11px;background:#16a34a;border-radius:50%;box-shadow:0 0 0 5px #16a34a16;flex:none}
-.order-info h2{font-size:16px;margin:0 0 4px;font-family:"Noto Sans Sinhala",sans-serif}
+.closed-dot{background:#dc5555;box-shadow:0 0 0 5px #dc555516}
+.order-info h2{font-size:16px;margin:0 0 5px;font-family:"Noto Sans Sinhala",sans-serif}
 .muted-label,.muted{color:#828981;font-size:12px;margin:0}
 .muted-label{margin-bottom:4px}
-.form-card{padding:25px 22px}
+.status-pill{font-size:10px;font-weight:700;padding:7px 10px;border-radius:30px;background:#e7f7ec;color:#187343;white-space:nowrap}
+.status-pill.closed{background:#fff0e9;color:#b54708}
+.form-card{padding:24px 22px}
 label,legend{display:block;font-family:"Noto Sans Sinhala",sans-serif;font-weight:700;font-size:15px;margin-bottom:11px}
-input[type=text],input[type=email],input[type=password],input[type=date],input[type=search]{width:100%;border:1px solid #dedfdb;border-radius:15px;padding:15px 16px;outline:none;background:#fff;color:#202124;min-height:50px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=search]{width:100%;border:1px solid #dedfdb;border-radius:15px;padding:14px 16px;outline:none;background:#fff;color:#202124;min-height:50px}
 input:focus{border-color:#16a34a;box-shadow:0 0 0 3px #16a34a14}
 #customerName{font-family:"Noto Sans Sinhala",sans-serif;margin-bottom:23px}
-fieldset{border:0;padding:0;margin:0 0 25px}
+fieldset{border:0;padding:0;margin:0 0 24px}
 legend{padding:0}
-.quantity-options{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.quantity-options{display:flex;gap:23px;align-items:center;flex-wrap:wrap}
 .quantity-option{display:flex;align-items:center;gap:8px;margin:0;font-family:Inter,sans-serif;font-size:16px;cursor:pointer}
 .quantity-option input{width:22px;height:22px;accent-color:#16a34a}
-.btn{border:0;border-radius:14px;padding:13px 18px;font-weight:700;cursor:pointer;transition:transform .12s,opacity .12s}
+.btn{border:0;border-radius:13px;padding:12px 17px;font-weight:700;cursor:pointer;transition:transform .12s,opacity .12s}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
-.btn-primary{background:#16a34a;color:white}
+.btn-primary{background:#16a34a;color:#fff}
 .btn-full{width:100%;min-height:52px}
+.btn-outline{background:#fff;border:1px solid #d8ddd9;color:#27322b}
+.btn-soft{background:#edf3ee;color:#24643c;padding:10px 14px}
+.btn-warning{background:#fff1d9;color:#8b5700}
 .form-note{text-align:center;color:#929992;font-size:11px;margin:14px 0 0;font-family:"Noto Sans Sinhala",sans-serif}
-.message-box{font-family:"Noto Sans Sinhala",sans-serif;font-size:13px;margin-top:12px;color:#187343;line-height:1.6}
+.message-box{font-family:"Noto Sans Sinhala",sans-serif;font-size:13px;margin-top:12px;line-height:1.65}
 .message-box:empty{display:none}
+.message-success{color:#187343}
+.message-error{color:#b42318}
 .customer-footer{text-align:center;color:#929992;font-size:12px;margin:22px}
-.admin-page{background:#f1f3f2;padding:24px 15px;color:#202522}
+.admin-page{background:#171b20;padding:24px 15px;color:#f4f6f4}
 .admin-wrap{width:min(100%,1000px);margin:auto}
 .admin-header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:4px 0 22px}
 .admin-header h1{font-size:25px;margin:0 0 5px}
 .admin-header .muted{font-family:"Noto Sans Sinhala",sans-serif}
-.admin-page .card{padding:22px;margin-bottom:17px;border-radius:18px}
+.admin-page .card{padding:22px;margin-bottom:17px;border-radius:18px;background:#222830;border:1px solid #333c44;box-shadow:none}
 .admin-page h2{font-size:18px;margin:0 0 7px}
+.admin-page .muted{color:#aab4ad}
 .login-card{max-width:430px;margin:40px auto!important}
 .login-card form{display:grid;gap:10px;margin-top:18px}
 .login-card label,.settings-card label{font-size:13px;margin:5px 0 -3px}
-.btn-outline{background:#fff;border:1px solid #d8ddd9;color:#27322b}
-.btn-soft{background:#edf3ee;color:#24643c;padding:10px 14px}
-.btn-warning{background:#fff1d9;color:#8b5700}
+.admin-page input{background:#171d23;border-color:#414b53;color:#f4f6f4}
+.admin-page input:focus{border-color:#16a34a}
 .hidden{display:none!important}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}
 .settings-grid{display:grid;grid-template-columns:1fr 2fr;gap:14px}
@@ -56,23 +64,43 @@ legend{padding:0}
 .action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .action-row.compact{margin:0}
 .small{font-size:11px;margin-top:12px}
-.status-pill{font-size:11px;font-weight:700;padding:7px 11px;border-radius:30px;background:#e7f7ec;color:#187343;white-space:nowrap}
-.status-pill.closed{background:#fff0e9;color:#b54708}
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:17px}
-.stat-card{background:#fff;border:1px solid #e9ece9;border-radius:18px;padding:20px;display:grid;gap:5px;box-shadow:0 8px 28px #18200d06}
-.stat-card span,.stat-card small{color:#7a837c;font-size:12px}
+.stat-card{background:#222830;border:1px solid #333c44;border-radius:18px;padding:20px;display:grid;gap:5px}
+.stat-card span,.stat-card small{color:#aab4ad;font-size:12px}
 .stat-card strong{font-size:35px;line-height:1.1}
-.stat-green strong{color:#168344}
+.stat-green strong{color:#36c477}
 .search-row{display:flex;gap:10px;margin-bottom:15px}
 .search-row input{flex:1;min-width:0}
 .table-wrap{overflow:auto}
 table{border-collapse:collapse;width:100%;min-width:420px}
-th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #eceeeb;font-size:13px}
-th{font-family:"Noto Sans Sinhala",sans-serif;color:#707970;font-size:12px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #394149;font-size:13px}
+th{font-family:"Noto Sans Sinhala",sans-serif;color:#b9c2bb;font-size:12px}
 td:nth-child(2){font-family:"Noto Sans Sinhala",sans-serif;font-weight:600}
 td:last-child,th:last-child{text-align:right}
-.empty-cell{text-align:center!important;color:#8a938b;padding:25px}
-.row-delete{background:#fff0ee;color:#b42318;border-radius:9px;padding:7px 10px;font-size:11px}
-.admin-footer{text-align:center;color:#8b948d;font-size:11px;padding:18px}
-@media(max-width:560px){.customer-page{padding:20px 13px}.form-card{padding:22px 18px}.settings-grid{grid-template-columns:1fr}.admin-header h1{font-size:21px}.section-heading{align-items:flex-start;flex-direction:column}.stats-grid{gap:10px}.stat-card{padding:16px}.stat-card strong{font-size:30px}.action-row.compact{width:100%}.action-row.compact .btn{flex:1}.search-row{gap:7px}}
-@media print{body{background:#fff!important;padding:0!important}.admin-header,.login-card,.settings-card,.search-row,.no-print,.admin-footer{display:none!important}.admin-wrap{width:100%}.orders-card{border:0!important;box-shadow:none!important;padding:0!important}.stats-grid{margin-bottom:15px}.card,.stat-card{box-shadow:none!important;break-inside:avoid}th,td{padding:8px}.orders-card .section-heading{display:block}}
+.empty-cell{text-align:center!important;color:#aab4ad;padding:25px}
+.row-delete{background:#4a2929;color:#ffc6c6;border-radius:9px;padding:7px 10px;font-size:11px}
+.admin-footer{text-align:center;color:#849087;font-size:11px;padding:18px}
+@media(max-width:560px){
+  .customer-page{padding:20px 13px}
+  .form-card{padding:22px 18px}
+  .settings-grid{grid-template-columns:1fr}
+  .admin-header h1{font-size:21px}
+  .section-heading{align-items:flex-start;flex-direction:column}
+  .stats-grid{gap:10px}
+  .stat-card{padding:16px}
+  .stat-card strong{font-size:30px}
+  .action-row.compact{width:100%}
+  .action-row.compact .btn{flex:1}
+  .search-row{gap:7px}
+}
+@media print{
+  body,.admin-page{background:#fff!important;color:#111!important;padding:0!important}
+  .admin-header,.login-card,.settings-card,.search-row,.no-print,.admin-footer{display:none!important}
+  .admin-wrap{width:100%}
+  .orders-card,.admin-page .card,.stat-card{border:0!important;background:#fff!important;color:#111!important;box-shadow:none!important;padding:0!important}
+  .stats-grid{margin:0 0 15px}
+  .stat-card span,.stat-card small,.admin-page .muted,th{color:#444!important}
+  .stat-card strong{color:#111!important}
+  th,td{padding:8px;border-bottom:1px solid #ddd;color:#111!important}
+  .orders-card .section-heading{display:block}
+}

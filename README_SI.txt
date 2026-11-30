@@ -1,88 +1,114 @@
-FOOD ORDER SYSTEM v1.0 – සිංහල Setup Guide
+FOOD ORDER SYSTEM v1.1 – සිංහල Setup Guide
 ================================================
 
-මෙම Project එකේ අඩංගු දේ:
-- index.html              : පාරිභෝගික Order Form
-- admin.html              : Admin Dashboard
-- style.css               : Design
-- customer.js             : Customer Form logic
-- admin.js                : Admin logic
-- firebase-config.js      : ඔබගේ Firebase config
-- firestore.rules        : Database Security Rules
-- firebase.json           : Firebase Hosting config
+මෙම ZIP එකේ සියලුම Files එකම Root Level එකේ ඇත. Folder එකක් නැත.
+GitHub Repository එකේ Root එකට Files සියල්ල Upload කරන්න.
 
-වැදගත්:
-මෙය Source Code සම්පූර්ණ Project එකකි. Firebase Project එක ඔබගේ ගිණුමේ නිර්මාණය කර
-Web App config එක ඇතුළත් කරන තුරු Live ඇණවුම් ලබාගත නොහැක.
+ප්‍රධාන Features
+----------------
+- Customer Form: නම සහ කෑම ප්‍රමාණය (1–4) පමණයි.
+- දවසකට එක් කෑම වර්ගයක්: Admin විසින් දිනය සහ කෑම විස්තරය සකසයි.
+- Live status: Admin ඇණවුම් විවෘත/වසා දැමූ විට Customer Form එක ස්වයංක්‍රීයව යාවත්කාලීන වේ.
+- Admin Login: Firebase Email/Password.
+- Admin allow-list: Firestore admins/{Admin UID} ලේඛනයේ enabled=true විය යුතුය.
+- Live Orders: Dashboard එකට අලුත් ඇණවුම් ස්වයංක්‍රීයව පෙන්වයි.
+- Search, delete, totals, CSV/Excel export සහ PDF/Print.
+- WhatsApp Group එකට යැවීමට Customer Link Copy පහසුකම.
 
-A. Firebase Project එක සකස් කිරීම
----------------------------------
-1. https://console.firebase.google.com/ වෙත යන්න.
-2. Add project තෝරා food-order-system වැනි නමක් දෙන්න.
-3. Google Analytics අවශ්‍ය නැත්නම් Off කරන්න.
-4. Project එක තුළ Web App එකක් Add කරන්න (</> icon).
-5. Firebase SDK configuration එකේ apiKey, authDomain, projectId, appId පිටපත් කරන්න.
-6. firebase-config.js විවෘත කර අදාළ values වෙනස් කරන්න.
-   firebaseConfig object එකේ අනිත් code වෙනස් නොකරන්න.
+ZIP එකේ Files
+-------------
+index.html
+admin.html
+style.css
+customer.js
+admin.js
+firebase-config.js
+firestore.rules
+firestore.indexes.json
+firebase.json
+README_SI.txt
+.nojekyll
 
-B. Firestore සකස් කිරීම
+A. Firebase Project එක
 ----------------------
-1. Firebase Console > Build > Firestore Database > Create database.
-2. Production mode තෝරන්න.
-3. Location එක ඔබට සුදුසු ආසන්න region එකක් තෝරන්න. තෝරාගත් පසු වෙනස් කිරීම අසීරුයි.
-4. Firestore > Rules වෙත ගොස් Project එකේ firestore.rules file එකේ සම්පූර්ණ content
-   Paste කර Publish කරන්න.
+Firebase Project ID: food-order-system-303f3
+Web App Config එක firebase-config.js තුළ දැනටමත් ඇතුළත් කර ඇත.
+මෙය public browser configuration එකකි. Service Account private key හෝ Password
+කිසිවිටෙක GitHub වෙත Upload නොකරන්න.
 
-C. Admin Login සකස් කිරීම
--------------------------
-1. Firebase Console > Build > Authentication > Get started.
-2. Sign-in method > Email/Password enable කරන්න.
-3. Authentication > Users > Add user තෝරන්න.
-4. Admin සඳහා Email සහ ශක්තිමත් Password එකක් සාදන්න.
-5. Public sign-up form එකක් මෙම App එකේ නැත. Admin account එක Console එකෙන් පමණක් සාදන්න.
-6. එම Email/Password භාවිතයෙන් /admin.html වෙත Login වන්න.
+B. Firestore Rules
+------------------
+Firebase Console > Firestore Database > Rules වෙත යන්න.
+මෙම ZIP එකේ firestore.rules ගොනුවේ සම්පූර්ණ Code එක Paste කර Publish කරන්න.
+මෙම Version එකේ Rules මඟින්:
+- Public customer කෙනෙකුට active order settings කියවිය හැක.
+- ඇණවුම් විවෘත නම් පමණක් නිවැරදි fields සහිත order එකක් Create කළ හැක.
+- Customer කෙනෙකුට orders කියවීමට/වෙනස් කිරීමට/මකා දැමීමට නොහැක.
+- Admin UID එක admins Collection එකේ enabled=true නම් පමණක් Admin ක්‍රියාකාරකම් කළ හැක.
+- Admin allow-list ලේඛන Console එකෙන් පමණක් කළමනාකරණය කරයි.
 
-D. Local පරීක්ෂාව සහ Hosting
------------------------------
-1. Node.js සහ Firebase CLI install කරන්න:
-   npm install -g firebase-tools
-2. Project folder එක තුළ terminal එකක් විවෘත කරන්න.
-3. Firebase login:
-   firebase login
-4. ඔබගේ Firebase Project එක තෝරන්න:
-   firebase use --add
-5. Deploy:
-   firebase deploy --only firestore:rules,hosting
+C. Authentication සහ Admin
+---------------------------
+1. Firebase Console > Authentication > Sign-in method.
+2. Email/Password Enable කර Save කරන්න.
+3. Authentication > Users > Add user මඟින් Admin Email සහ Password සාදන්න.
+4. අදාළ User UID එක Copy කරන්න.
+5. Firestore > Data > Start collection:
+   Collection ID: admins
+   Document ID: (Admin User UID)
+   Field: enabled | Type: boolean | Value: true
+6. Admin Dashboard එක: /admin.html
 
-Deploy අවසන් වූ පසු Firebase Hosting URL එක ලැබේ.
-Customer Form: https://YOUR-PROJECT.web.app/
-Admin:         https://YOUR-PROJECT.web.app/admin.html
+D. GitHub Pages
+---------------
+1. මෙම ZIP එක Extract කරන්න.
+2. Files සියල්ල GitHub Repository Root එකට Upload කර Commit කරන්න.
+3. Repository > Settings > Pages වෙත යන්න.
+4. Build and deployment > Deploy from a branch තෝරන්න.
+5. Branch: main සහ Folder: /(root) තෝරා Save කරන්න.
+6. Deploy සම්පූර්ණ වූ පසු Customer Page එක විවෘත කරන්න.
 
-E. දිනපතා භාවිතය
------------------
-1. Admin URL එක විවෘත කර Login වන්න.
-2. ඇණවුම් දිනය සහ කෑම විස්තරය සකසා Save කරන්න.
-3. ඇණවුම් විවෘතව ඇති බව තහවුරු කරන්න.
-4. Customer Link එක WhatsApp Group එකට යවන්න.
-5. Dashboard එකෙන් එදින ඇණවුම් සහ එකතුව බලන්න.
-6. PDF / Print ඔබා Print dialog එකෙන් "Save as PDF" තෝරන්න.
-7. CSV බොත්තමෙන් Spreadsheet-compatible CSV ගොනුව ලබාගන්න.
-8. ඇණවුම් අවසන් වූ විට "ඇණවුම් වසා දමන්න" ඔබන්න.
+Repository නම food-order-system සහ GitHub username iros... නම් URL ආකෘතිය:
+https://YOUR-GITHUB-USERNAME.github.io/food-order-system/
+Admin:
+https://YOUR-GITHUB-USERNAME.github.io/food-order-system/admin.html
 
-සීමා සහ ආරක්ෂාව පිළිබඳ සටහන්
------------------------------
-- Customer form එකට Internet data අවශ්‍යයි.
-- Customer එකම දිනයේ එකම නමෙන් නැවත Submit කළහොත් duplicate වීම වැළැක්වීමට
-  එකම order document ID එක භාවිතා කරයි. නම එකම පුද්ගලයන් දෙදෙනෙකු සිටියහොත්
-  එකම නමක් යටතේ ගැටලුවක් ඇති විය හැක. එවැනි අවස්ථාවකට පසුව phone suffix හෝ
-  unique code එකක් එක් කළ හැක.
-- Customer කෙනෙකුට orders කියවීමට/මකා දැමීමට/වෙනස් කිරීමට Security Rules ඉඩ නොදේ.
-- Authenticated Admin account එකකට සියලු orders කියවීමට සහ කළමනාකරණය කිරීමට හැක.
-  Admin account එක කිසිවෙකුට බෙදා නොදෙන්න.
-- Public config document එකෙන් active order date/title/open status පමණක් කියවිය හැක.
-- Spark plan එකේ usage quotas ඇත. සීමා ඉක්මවුවහොත් සේවාව මාසයේ ඉතිරි කාලයට නවතින්න
-  පුළුවන්; වියදම් නොවුණත් service availability සීමා විය හැක.
-- මෙය පළමු Version එකකි. Launch කිරීමට පෙර ඔබේම test orders කිහිපයකින් පරීක්ෂා කරන්න.
+E. Firebase Authentication Authorized Domains
+------------------------------------------------
+Firebase Console > Authentication > Settings > Authorized domains වෙත යන්න.
+ඔබගේ GitHub Pages hostname එක (උදා: YOUR-GITHUB-USERNAME.github.io) නොමැති නම්
+Add domain මඟින් එක් කරන්න. Email/Password Login සඳහා මෙය අවශ්‍ය විය හැක.
 
-Firebase pricing: https://firebase.google.com/pricing
-Firebase Spark plan: https://firebase.google.com/docs/projects/billing/firebase-pricing-plans
+F. පළමු භාවිතය
+---------------
+1. Admin URL එක විවෘත කර Email/Password මඟින් Login වන්න.
+2. ඇණවුම් දිනය සහ කෑම විස්තරය ඇතුළත් කරන්න.
+3. "සැකසුම් Save කරන්න" ඔබන්න.
+4. "ඇණවුම් විවෘත කරන්න" ඔබන්න.
+5. "Customer Link Copy" ඔබා WhatsApp Group එකට Paste කර යවන්න.
+6. Customerලා නම සහ ප්‍රමාණය තෝරා Submit කරයි.
+7. Admin Dashboard එකට ඇණවුම් Live පෙන්වයි.
+8. CSV/Excel හෝ PDF/Print භාවිතා කර වාර්තාව ගන්න.
+9. අවසන් වූ විට "ඇණවුම් වසා දමන්න" ඔබන්න.
+
+සීමා සහ වැදගත් සටහන්
+--------------------
+- Customerලාට Internet Data අවශ්‍ය වේ; මෙය WhatsApp ඇතුළත Native Form එකක් නොවේ.
+  WhatsApp Group එකට Website Link එකක් යැවීමයි ක්‍රමය.
+- එකම දිනයේ එකම නමෙන් දෙවන ඇණවුමක් යැවීම duplicate ලෙස අවහිර වේ.
+  එකම නම ඇති පුද්ගලයන් දෙදෙනෙක් සිටී නම් නමට වෙනස් හඳුනාගත හැකි කොටසක් එක්කරන්න.
+- Customer Form එකේ Phone Number field එකක් байхෙන්නේ නැත.
+- Firebase Spark plan එකට usage limits ඇත. නොමිලේ සීමා ඉක්මවූ විට සේවාව තාවකාලිකව සීමා විය හැක.
+- මෙම ZIP එකෙන් Firestore Rules publish කිරීම ස්වයංක්‍රීයව සිදු නොවේ. Console එකට
+  Rules paste කර Publish කළ යුතුය.
+- GitHub Pages සහ Firebase Firestore එකිනෙකට වෙනස් සේවා දෙකකි. GitHub Pages website එක
+  සපයන අතර Firebase Authentication/Firestore දත්ත හා Login සපයයි.
+- Launch කිරීමට පෙර Admin Login, test order, duplicate order, close orders, CSV සහ PDF
+  සියල්ල පරීක්ෂා කරන්න.
+
+Firebase Pricing:
+https://firebase.google.com/pricing
+Firebase Authentication docs:
+https://firebase.google.com/docs/auth
+Firestore Security Rules:
+https://firebase.google.com/docs/firestore/security/get-started
