@@ -1,9 +1,10 @@
-// Firebase Web App configuration.
-// Firebase Console > Project settings > Your apps > SDK setup and configuration.
-// Replace the values below with your own project's config.
+// Firebase Web App configuration for Food Order System.
+// This is a public client-side Firebase config; never put service-account private keys here.
 export const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  appId: "PASTE_YOUR_APP_ID"
+  apiKey: "AIzaSyBuhXnBUq-zzuinTIBA7SmgWoNnBzQKDgw",
+  authDomain: "food-order-system-303f3.firebaseapp.com",
+  projectId: "food-order-system-303f3",
+  storageBucket: "food-order-system-303f3.firebasestorage.app",
+  messagingSenderId: "648726478915",
+  appId: "1:648726478915:web:289c61873608c69c6494f6"
 };
