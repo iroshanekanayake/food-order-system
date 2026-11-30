@@ -1,75 +1,58 @@
-FOOD ORDER SYSTEM v1.2 – LOGIN නැති සරල සංස්කරණය
-====================================================
+FOOD ORDER SYSTEM v1.3 – NO LOGIN + INSTALLABLE PWA
+==================================================
 
-මෙම ZIP එකේ සියලුම Files එකම Root Level එකේ ඇත. Folder එකක් ඇතුළේ නැත.
-GitHub Repository එකේ Root එකට Files සියල්ල Upload කර පැරණි Files Replace කරන්න.
+ZIP එකේ සියලුම files එකම Root Level එකේ ඇත. ඇතුළත අමතර folder එකක් නැත.
+GitHub repository food-order-system හි පැරණි files replace කර සියල්ල upload කරන්න.
 
-ප්‍රධාන Pages
--------------
-1. Customer Page: index.html
-   - නම ඇතුළත් කිරීම
-   - කෑම ප්‍රමාණය 1–4 තේරීම
-   - ඇණවුම Submit කිරීම
-   - Login අවශ්‍ය නැත.
-
-2. Admin Page: admin.html
-   - Login / Email / Password සම්පූර්ණයෙන් ඉවත් කර ඇත.
-   - දිනය සහ කෑම විස්තරය සැකසීම
-   - ඇණවුම් විවෘත / වසා දැමීම
-   - Live Order List, Search සහ මුළු ගණන්
-   - Order Delete
-   - CSV/Excel සහ PDF/Print
-   - Customer Link Copy
-
-ZIP එකේ Files
--------------
-index.html
-admin.html
-style.css
-customer.js
-admin.js
-firebase-config.js
-firestore.rules
-firestore.indexes.json
-firebase.json
-README_SI.txt
-.nojekyll
-
-Firebase Project
-----------------
-Project ID: food-order-system-303f3
-Web App Configuration එක firebase-config.js තුළ ඇත.
-මෙය browser-side public configuration එකකි. Service Account private key හෝ
-Firebase Admin SDK secret කිසිවිටෙක GitHub වෙත Upload නොකරන්න.
-
-Firestore Rules යාවත්කාලීන කිරීම
----------------------------------
-1. Firebase Console විවෘත කරන්න.
-2. Firestore Database > Rules වෙත යන්න.
-3. මෙම ZIP එකේ firestore.rules ගොනුවේ සම්පූර්ණ Code එක Paste කරන්න.
-4. Publish කරන්න.
-
-වැදගත් ආරක්ෂක සටහන – Login නැති නිසා
--------------------------------------
-මෙය පරිශීලකයාගේ ඉල්ලීම අනුව Login නැති, සරල පද්ධතියකි.
-Admin Page එකට Login හෝ Password ආරක්ෂාවක් නැත. admin.html URL එක දන්නා
-ඕනෑම කෙනෙකුට Admin Dashboard එක විවෘත කර ඇණවුම් බැලීමට, මකා දැමීමට,
-කෑම දිනය/විස්තරය වෙනස් කිරීමට සහ ඇණවුම් විවෘත/වසා දැමීමට හැකිය.
-
-මෙම සැලසුම නිසා Firestore Rules මඟින් ඇණවුම් කියවීම සහ මකා දැමීම public කර ඇත.
-එබැවින් Customer names සහ quantities ද රහස්‍ය දත්ත ලෙස ආරක්ෂා නොවේ.
-මෙම අවදානම පිළිගෙන පමණක් මෙම Version එක භාවිතා කරන්න.
-
-GitHub Pages
-------------
-Customer link: https://iroshanekanayake.github.io/food-order-system/
-Admin link: https://iroshanekanayake.github.io/food-order-system/admin.html
-
-Setup අවසන් වූ පසු Admin Page එක විවෘත කර දිනය සහ කෑම විස්තරය Save කරන්න.
-ඉන්පසු "ඇණවුම් විවෘත කරන්න" ඔබන්න. Customer Link එක WhatsApp Group එකට යවන්න.
-ඇණවුම් අවසන් වූ විට Admin Page එකෙන් "ඇණවුම් වසා දමන්න" ඔබන්න.
-
-සටහන
+PAGES
 -----
-Firebase Rules Publish කිරීම GitHub Pages Upload කිරීමෙන් ස්වයංක්‍රීයව සිදු නොවේ.
-Rules වෙනම Firebase Console එකේ Publish කළ යුතුය.
+Customer: https://iroshanekanayake.github.io/food-order-system/
+Admin:    https://iroshanekanayake.github.io/food-order-system/admin.html
+
+FEATURES
+--------
+- Customer order form: නම සහ කෑම ප්‍රමාණය 1–4
+- Admin dashboard: දිනය/කෑම සැකසුම්, orders open/close
+- Live order list, search, totals, delete
+- CSV/Excel-compatible export සහ PDF/Print
+- Login නැත
+- PWA manifest, app icons, service worker, install button
+- Android Chrome: Install app / Add to Home screen
+- iPhone Safari: Share > Add to Home Screen
+
+APP INSTALL
+-----------
+1. GitHub Pages site එක HTTPS මගින් open කරන්න.
+2. Customer හෝ Admin page එකේ “App එක Install කරන්න” ඔබන්න.
+3. Android Chrome prompt එකෙන් Install තෝරන්න.
+4. Prompt එක නොපෙනේ නම් Chrome menu (⋮) > Install app හෝ Add to Home screen.
+5. iPhone එකේ Safari Share > Add to Home Screen.
+
+APP ICONS / PWA FILES
+--------------------
+manifest.json, service-worker.js, pwa.js, icon.svg, icon-192.png,
+icon-512.png, icon-maskable-512.png.
+
+FIREBASE SETUP – අනිවාර්යයි
+--------------------------
+GitHub upload කිරීමෙන් Firestore Rules ස්වයංක්‍රීයව publish නොවේ.
+Firebase Console > Firestore Database > Rules වෙත ගොස් මෙම ZIP එකේ
+firestore.rules ගොනුවේ සම්පූර්ණ rules code එක paste කර Publish කරන්න.
+Project ID: food-order-system-303f3
+Firebase browser configuration: firebase-config.js
+
+IMPORTANT SECURITY WARNING
+--------------------------
+මෙය ඔබ ඉල්ලූ Login නැති සරල සංස්කරණයයි. Admin URL එක දන්නා ඕනෑම අයෙකුට
+Admin Dashboard එක භාවිතා කළ හැක. Firestore Rules ද public read/write access
+ලබා දෙන බැවින් orders/settings කියවීම හෝ වෙනස් කිරීම public වේ. Customer names
+සහ quantities රහස්‍ය නොවේ. මෙම අවදානම පිළිගෙන පමණක් භාවිතා කරන්න.
+
+OFFLINE NOTE
+------------
+Service worker එක app shell files cache කරයි. නමුත් Firebase වෙත orders
+යැවීමට, live orders ලබාගැනීමට සහ settings save කිරීමට Internet අවශ්‍යය.
+
+NO FOLDER STRUCTURE
+-------------------
+සියලුම HTML, JS, CSS, JSON සහ icon files ZIP root එකේම ඇත.

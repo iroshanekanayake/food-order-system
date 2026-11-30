@@ -2,7 +2,11 @@
 <html lang="si">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171b20">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <meta name="theme-color" content="#171b20">
   <title>Food Order | Admin Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,6 +24,7 @@
       </div>
       
     </header>
+    <button class="btn btn-install admin-install" id="installAppButton" type="button">📲 App එක Install කරන්න</button>
 
     <p class="message-box" id="adminMessage" role="status" aria-live="polite"></p>
 
@@ -70,8 +75,9 @@
         <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.2</footer>
+    <footer class="admin-footer">Food Order System · Version 1.3</footer>
   </main>
   <script type="module" src="./admin.js"></script>
+  <script src="./pwa.js" defer></script>
 </body>
 </html>
