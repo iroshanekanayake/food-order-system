@@ -18,23 +18,12 @@
         <h1>🍱 Admin Dashboard</h1>
         <p class="muted">දෛනික කෑම ඇණවුම් පාලනය</p>
       </div>
-      <button class="btn btn-outline hidden" id="logoutButton" type="button">Logout</button>
+      
     </header>
 
-    <section class="card login-card" id="loginPanel">
-      <h2>Admin Login</h2>
-      <p class="muted">අවසරලත් පරිපාලක ගිණුමෙන් ඇතුළු වන්න.</p>
-      <form id="loginForm">
-        <label for="adminEmail">Email</label>
-        <input id="adminEmail" type="email" autocomplete="username" required>
-        <label for="adminPassword">Password</label>
-        <input id="adminPassword" type="password" autocomplete="current-password" required>
-        <button class="btn btn-primary btn-full" id="loginButton" type="submit">Login</button>
-      </form>
-      <p class="message-box" id="loginMessage" role="status" aria-live="polite"></p>
-    </section>
+    <p class="message-box" id="adminMessage" role="status" aria-live="polite"></p>
 
-    <div id="dashboard" class="hidden">
+    <div id="dashboard">
       <section class="card settings-card">
         <div class="section-heading">
           <div>
@@ -81,7 +70,7 @@
         <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.1</footer>
+    <footer class="admin-footer">Food Order System · Version 1.2</footer>
   </main>
   <script type="module" src="./admin.js"></script>
 </body>

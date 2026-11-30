@@ -1,5 +1,4 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, collection, query, where,
   onSnapshot, deleteDoc, serverTimestamp
@@ -7,11 +6,12 @@ import {
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
-let auth, db, orders = [], activeOrder = null, ordersUnsubscribe = null;
+let db, orders = [], activeOrder = null, ordersUnsubscribe = null;
 let selectedDate = "";
 
-function message(id, text, error = false) {
-  const el = $(id);
+function message(text, error = false) {
+  const el = $("adminMessage");
+  if (!el) return;
   el.textContent = text;
   el.className = `message-box ${error ? "message-error" : "message-success"}`;
 }
@@ -53,6 +53,7 @@ async function removeOrder(id) {
   if (!confirm("මෙම ඇණවුම මකා දැමීමට අවශ්‍යද?")) return;
   try {
     await deleteDoc(doc(db, "orders", id));
+    message("ඇණවුම මකා දැමුවා.");
   } catch (error) {
     alert("ඇණවුම මකා දැමීමට නොහැකි වුණා. " + error.message);
   }
@@ -96,9 +97,10 @@ async function refreshAll() {
   try {
     await loadSettings();
     listenForOrders($("activeDate").value || sriLankaToday());
+    message("Admin පාලක පිටුව සූදානම්.");
   } catch (error) {
     console.error(error);
-    message("loginMessage", "Dashboard දත්ත ලබාගැනීමට අවසර නැහැ. Admin UID සහ Firestore Rules පරීක්ෂා කරන්න.", true);
+    message("Dashboard දත්ත ලබාගැනීමට නොහැකි වුණා. Firebase Rules සහ Configuration පරීක්ෂා කරන්න. " + error.message, true);
   }
 }
 function downloadCsv() {
@@ -129,23 +131,6 @@ async function copyCustomerLink() {
   }
 }
 
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  $("loginButton").disabled = true;
-  message("loginMessage", "Login වෙමින්...");
-  try {
-    await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPassword").value);
-  } catch (error) {
-    console.error(error);
-    message("loginMessage", "Login අසාර්ථකයි. Email සහ Password පරීක්ෂා කරන්න.", true);
-  } finally {
-    $("loginButton").disabled = false;
-  }
-});
-$("logoutButton").addEventListener("click", async () => {
-  if (ordersUnsubscribe) ordersUnsubscribe();
-  await signOut(auth);
-});
 $("saveSettingsButton").addEventListener("click", async () => {
   const date = $("activeDate").value;
   const title = $("activeTitle").value.trim();
@@ -158,7 +143,7 @@ $("saveSettingsButton").addEventListener("click", async () => {
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
     updateOrderStatus();
     if (selectedDate !== date) listenForOrders(date);
-    alert("කෑම විස්තර සහ දිනය Save කළා.");
+    message("කෑම විස්තර සහ දිනය Save කළා.");
   } catch (error) {
     console.error(error);
     alert("සැකසුම් Save කිරීමට නොහැකි වුණා. " + error.message);
@@ -175,6 +160,7 @@ $("toggleOrdersButton").addEventListener("click", async () => {
     activeOrder = { ...activeOrder, isOpen: nextState };
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
     updateOrderStatus();
+    message(nextState ? "ඇණවුම් විවෘත කළා." : "ඇණවුම් වසා දැමුවා.");
   } catch (error) {
     activeOrder.isOpen = !nextState;
     updateOrderStatus();
@@ -189,48 +175,15 @@ $("pdfButton").addEventListener("click", () => window.print());
 $("copyLinkButton").addEventListener("click", copyCustomerLink);
 
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) {
-  message("loginMessage", "firebase-config.js තුළ Firebase Configuration එක පරීක්ෂා කරන්න.", true);
+  message("firebase-config.js තුළ Firebase Configuration එක පරීක්ෂා කරන්න.", true);
 } else {
-  const app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  db = getFirestore(app);
-
-  onAuthStateChanged(auth, async user => {
-    if (!user) {
-      if (ordersUnsubscribe) ordersUnsubscribe();
-      ordersUnsubscribe = null;
-      $("loginPanel").classList.remove("hidden");
-      $("dashboard").classList.add("hidden");
-      $("logoutButton").classList.add("hidden");
-      return;
-    }
-
-    try {
-      const adminSnapshot = await getDoc(doc(db, "admins", user.uid));
-      if (!adminSnapshot.exists() || adminSnapshot.data().enabled !== true) {
-        const reason = !adminSnapshot.exists()
-          ? "Firestore admins Collection එකේ මේ UID එකට Document එකක් හමු වුණේ නැහැ."
-          : "Document එක හමු වුණා. නමුත් enabled අගය Boolean true නොවේ.";
-        message(
-          "loginMessage",
-          `${reason}\\n\\nAuthentication UID: ${user.uid}\\n\\nFirestore admins / Document ID එක මේ UID එකට හරියටම සමානද සහ enabled = true (Boolean) ද කියලා පරීක්ෂා කරන්න.`,
-          true
-        );
-        await signOut(auth);
-        return;
-      }
-      $("loginPanel").classList.add("hidden");
-      $("dashboard").classList.remove("hidden");
-      $("logoutButton").classList.remove("hidden");
-      await refreshAll();
-    } catch (error) {
-      console.error("Admin verification failed:", error);
-      message(
-        "loginMessage",
-        `Admin අවසරය තහවුරු කළ නොහැක.\\nError: ${error.code || error.message}\\nAuthentication UID: ${user.uid}\\nFirestore admins/{UID} read permission සහ Rules පරීක්ෂා කරන්න.`,
-        true
-      );
-      await signOut(auth);
-    }
-  });
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    refreshAll();
+  } catch (error) {
+    console.error(error);
+    message("Firebase වෙත සම්බන්ධ වීමට නොහැකි වුණා: " + error.message, true);
+  }
 }
+window.addEventListener("beforeunload", () => ordersUnsubscribe?.());
