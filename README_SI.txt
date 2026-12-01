@@ -1,4 +1,4 @@
-FOOD ORDER SYSTEM v1.6 – CUSTOMER + MANAGEMENT APPS
+FOOD ORDER SYSTEM v1.7 – CUSTOMER + MANAGEMENT APPS
 ===================================================
 
 ZIP එකේ සියලුම files root එකේ ඇත. Folder එකක් ඇතුළේ නැත.
@@ -25,6 +25,9 @@ Management: https://iroshanekanayake.github.io/food-order-system/admin.html
 12. Management App එකේ Image / WhatsApp බොත්තමෙන් අද ඇණවුම් PNG රූපයක් ලෙස සකස් කර Android Share Sheet හරහා WhatsApp වෙත යැවිය හැක.
 13. App එකට අලුත් Version එකක් ලැබුණු විට Update notification එකක් පෙන්වයි. “දැන් Update කරන්න” තෝරාගත් පසු App එක reload වේ.
 14. Management Dashboard එකේ Install බොත්තම, Save success status line, Excel/CSV සහ PDF/Print බොත්තම් ඉවත් කර ඇත.
+15. දිනය Asia/Colombo (ශ්‍රී ලංකා වේලාව) අනුව ස්වයංක්‍රීයව අද දිනයට මාරු වේ.
+16. අලුත් දිනය ආරම්භ වූ විට Management App එක activeOrder දිනය අදට යාවත්කාලීන කර Orders ස්වයංක්‍රීයව වසා දමයි. නැවත භාරගැනීමට Management App එකෙන් “ඇණවුම් විවෘත කරන්න” තෝරන්න.
+17. Customer App එක පැරණි දිනයක් තිබුණත් අද දිනය පෙන්වයි; Management App එකෙන් අද දිනය ආරම්භ කර Orders විවෘත කරන තෙක් Submit කිරීමට ඉඩ නොදෙයි.
 
 GITHUB UPLOAD
 -------------
@@ -37,7 +40,7 @@ FIRESTORE RULES – අනිවාර්යයි
 GitHub upload කිරීමෙන් Firebase Rules ස්වයංක්‍රීයව update නොවේ.
 Firebase Console > Firestore Database > Rules වෙත යන්න.
 මෙම ZIP එකේ firestore.rules ගොනුවේ සම්පූර්ණ code එක paste කර Publish කරන්න.
-මෙම Version එකේ දුරකථන අංකය අනිවාර්ය බැවින් අලුත් Rules Publish කිරීම අත්‍යවශ්‍යයි.
+මෙම Version එකේ දුරකථන අංකය අනිවාර්ය බැවින් අලුත් Rules Publish කිරීම අත්‍යවශ්‍යයි. දිනය ස්වයංක්‍රීයව මාරු කිරීම සඳහා අලුත් Rules අවශ්‍ය නොවේ; දැනට පවතින Rules භාවිතා කළ හැක.
 එසේ නොකළහොත් නව schedule validation සඳහා අලුත් Rules publish කිරීම අනිවාර්යයි.
 
 වැදගත් ආරක්ෂක සටහන

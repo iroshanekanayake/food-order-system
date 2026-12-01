@@ -9,6 +9,11 @@ function showMessage(text, type = "success") {
   const box = $("formMessage"); box.textContent = text;
   box.className = `message-box ${type === "error" ? "message-error" : "message-success"}`;
 }
+function sriLankaToday() {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const value = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${value.year}-${value.month}-${value.day}`;
+}
 function formatDate(value) { if (!value) return ""; const [y,m,d] = value.split("-"); return `${d}/${m}/${y}`; }
 function configIsReady() { return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId); }
 function sriLankaMinutesNow() {
@@ -21,20 +26,22 @@ function withinHours(order) {
   if (start < 0 || end < 0 || start === end) return false;
   const now = sriLankaMinutesNow(); return start < end ? now >= start && now < end : now >= start || now < end;
 }
-function canOrderNow() { return Boolean(activeOrder?.isOpen) && withinHours(activeOrder); }
+function canOrderNow() { return Boolean(activeOrder?.isOpen) && activeOrder?.date === sriLankaToday() && withinHours(activeOrder); }
 function orderWindowText(order) { return `ඇණවුම් කළ හැක්කේ ${order.openingTime || "07:00"} සිට ${order.closingTime || "10:00"} දක්වා පමණයි.`; }
 function setOrderState(order) {
   activeOrder = order;
   const available = canOrderNow();
   $("orderTitle").textContent = order?.title || (order ? "කෑම ඇණවුම්" : "ඇණවුම් තවම ආරම්භ කර නැත");
-  $("orderDate").textContent = order?.date ? `ඇණවුම් දිනය: ${formatDate(order.date)}` : "කරුණාකර පසුව නැවත බලන්න.";
+  const today = sriLankaToday();
+  // Always display today's Sri Lankan date, never a stale date left in yesterday's settings.
+  $("orderDate").textContent = order ? `ඇණවුම් දිනය: ${formatDate(today)}` : "කරුණාකර පසුව නැවත බලන්න.";
   $("orderWindowNotice").textContent = order ? orderWindowText(order) : "";
   $("customerStatus").textContent = available ? "ඇණවුම් විවෘතයි" : "ඇණවුම් වසා ඇත";
   $("customerStatus").classList.toggle("closed", !available);
   $("statusDot").classList.toggle("closed-dot", !available);
   submitButton.disabled = !available;
   if (!available) {
-    const reason = !order ? "ඇණවුම් ආරම්භ වූ පසු මෙතැනින් යවන්න." : !order.isOpen ? "දැනට ඇණවුම් භාරගන්නේ නැහැ." : `අද ඇණවුම් භාරගන්නා වේලාව අවසන්. ${orderWindowText(order)}`;
+    const reason = !order ? "ඇණවුම් ආරම්භ වූ පසු මෙතැනින් යවන්න." : order.date !== today ? "අද දිනයේ ඇණවුම් ආරම්භ කිරීමට Management App එකෙන් අද දිනය Save කර ඇණවුම් විවෘත කරන්න." : !order.isOpen ? "දැනට ඇණවුම් භාරගන්නේ නැහැ." : `අද ඇණවුම් භාරගන්නා වේලාව අවසන්. ${orderWindowText(order)}`;
     showMessage(reason, "error");
   } else if (["දැනට ඇණවුම්", "ආරම්භ වූ", "වේලාව අවසන්"].some(t => $("formMessage").textContent.includes(t))) {
     showMessage(orderWindowText(order));
@@ -120,7 +127,7 @@ if (!configIsReady()) {
         $("cancelPanel").hidden = true; showMessage("ඔබගේ ඇණවුම අවලංගු කළා.", "success");
       } catch (error) { console.error(error); showMessage("අවලංගු කිරීමට නොහැකි වුණා. ඇණවුම් භාරගන්නා පුද්ගලයා අමතන්න.", "error"); }
     });
-    setInterval(() => { if (activeOrder) setOrderState(activeOrder); }, 15000);
+    setInterval(() => { if (activeOrder) setOrderState(activeOrder); }, 10000);
   } catch (error) {
     console.error(error); showMessage("System එකට සම්බන්ධ වීමට නොහැකි වුණා. පසුව නැවත උත්සාහ කරන්න.", "error"); submitButton.disabled = true;
   }

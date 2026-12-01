@@ -8,6 +8,7 @@ import { firebaseConfig } from "./firebase-config.js";
 const $ = id => document.getElementById(id);
 let db, orders = [], activeOrder = null, ordersUnsubscribe = null;
 let selectedDate = "";
+let dateRolloverBusy = false;
 const DEFAULTS = { openingTime: "07:00", closingTime: "10:00", cancelMinutes: 2 };
 
 function message(text, error = false) {
@@ -72,6 +73,13 @@ async function loadSettings() {
   if (snapshot.exists()) activeOrder = { ...DEFAULTS, ...snapshot.data() };
   else {
     activeOrder = { date: sriLankaToday(), title: "දවල් කෑම ඇණවුම්", isOpen: false, ...DEFAULTS };
+    await setDoc(ref, { ...activeOrder, updatedAt: serverTimestamp() });
+  }
+  // A new Sri Lankan calendar day starts a fresh order session.
+  // Keep the meal/time settings, but close ordering until Management opens it again.
+  const today = sriLankaToday();
+  if (activeOrder.date !== today) {
+    activeOrder = { ...activeOrder, date: today, isOpen: false };
     await setDoc(ref, { ...activeOrder, updatedAt: serverTimestamp() });
   }
   activeOrder.openingMinute = toMinutes(activeOrder.openingTime || DEFAULTS.openingTime);
@@ -176,7 +184,23 @@ $("searchInput").addEventListener("input", renderOrders);
 $("refreshButton").addEventListener("click", () => listenForOrders($("activeDate").value || sriLankaToday()));
 $("imageButton").addEventListener("click", downloadOrderImage);
 $("copyLinkButton").addEventListener("click", copyCustomerLink);
-setInterval(updateOrderStatus, 15000);
+async function checkSriLankaDateRollover() {
+  if (!db || !activeOrder || dateRolloverBusy) return;
+  const today = sriLankaToday();
+  if (activeOrder.date === today) return;
+  dateRolloverBusy = true;
+  try {
+    activeOrder = { ...activeOrder, date: today, isOpen: false };
+    await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
+    $("activeDate").value = today;
+    listenForOrders(today);
+    updateOrderStatus();
+    message("අලුත් දිනය ආරම්භ වුණා. අද දිනයට ඇණවුම් සැකසුම සූදානම්. ඇණවුම් භාරගැනීමට Open කරන්න.");
+  } catch (error) {
+    console.error("Date rollover failed:", error);
+  } finally { dateRolloverBusy = false; }
+}
+setInterval(() => { updateOrderStatus(); checkSriLankaDateRollover(); }, 10000);
 
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) message("firebase-config.js තුළ Firebase Configuration එක පරීක්ෂා කරන්න.", true);
 else { try { const app = initializeApp(firebaseConfig); db = getFirestore(app); refreshAll(); } catch (error) { console.error(error); message("Firebase වෙත සම්බන්ධ වීමට නොහැකි වුණා: " + error.message, true); } }
