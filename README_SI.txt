@@ -1,4 +1,4 @@
-FOOD ORDER SYSTEM v1.7 – CUSTOMER + MANAGEMENT APPS
+FOOD ORDER SYSTEM v1.8 – CUSTOMER + MANAGEMENT APPS
 ===================================================
 
 ZIP එකේ සියලුම files root එකේ ඇත. Folder එකක් ඇතුළේ නැත.
@@ -55,3 +55,13 @@ NOTES
 - Cancel button එක submit කළ එම browser session එකේ පමණක් පවතී. Page refresh/close කළ පසු එම customerට undo button එක නැවත නොපෙන්වයි. Cancel countdown එක Firestore server-created timestamp එක මත ගණනය වේ.
 - Admin dashboard එකෙන් orders ඕනෑම වේලාවක මකා දැමිය හැක.
 - Firebase Rules publish කළ පසු පමණක් server-side opening/closing time validation ක්‍රියාත්මක වේ.
+
+
+18. Management App එකේ “Notification සක්‍රිය කරන්න” ඔබා Android Notification permission ලබාදිය හැක.
+19. Management App එක foreground/background එකේ ක්‍රියාත්මකව සිටින විට අවසන් වේලාවට local timer එකකින් notification එකක් පෙන්වීමට උත්සාහ කරයි.
+20. Notification එක Touch කළ විට Management App එක විවෘත වී අද Order Image එක සකස් කරයි.
+
+NOTIFICATION LIMITATION
+-----------------------
+මෙය server push හෝ Android native alarm එකක් නොවේ. Pure PWA එකකට phone එක lock වූ විට, browser එක OS එකෙන් suspend/kill කළහොත්, battery saver ක්‍රියාත්මක වූ විට හෝ app එක force-stop කළ විට නියමිත වේලාවට notification එක පෙන්වීම සහතික කළ නොහැක.
+Reliable scheduled notification සඳහා server-side push service එකක් හෝ native Android app/background alarm එකක් අවශ්‍ය විය හැක. මෙම version එක නොමිලේ best-effort local notification එකක් පමණක් සපයයි.

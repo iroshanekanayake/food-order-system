@@ -1,4 +1,4 @@
-const CACHE_NAME = 'food-order-pwa-v1.7';
+const CACHE_NAME = 'food-order-pwa-v1.8';
 const APP_SHELL = [
   './', './index.html', './admin.html', './style.css',
   './customer.js', './admin.js', './firebase-config.js', './pwa.js',
@@ -41,4 +41,22 @@ self.addEventListener('fetch', event => {
     if (response && response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
     return response;
   })));
+});
+
+
+// When the user taps the scheduled closing reminder, open the Management App.
+// The app then prepares the day's order image for download/share.
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const targetUrl = new URL(event.notification.data?.url || './admin.html', self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+        await client.navigate(targetUrl);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(targetUrl);
+  })());
 });

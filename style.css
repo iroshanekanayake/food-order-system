@@ -134,3 +134,10 @@ td:last-child,th:last-child{text-align:right}
 .update-dialog .action-row{justify-content:center}
 .update-dialog .btn{flex:1}
 @media(max-width:560px){.orders-card .action-row.compact{width:100%}.orders-card .action-row.compact .btn{width:100%}}
+
+
+/* v1.8: opt-in local closing-time notification setup */
+.notification-setup{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:14px 15px;border:1px solid #3a4850;border-radius:14px;background:#1b2329}
+.notification-setup strong{font-family:"Noto Sans Sinhala",sans-serif;font-size:13px;color:#f1f5f2}
+.notification-setup .small{margin:5px 0 0;line-height:1.6}
+@media(max-width:560px){.notification-setup{align-items:stretch;flex-direction:column}.notification-setup .btn{width:100%}}

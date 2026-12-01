@@ -49,6 +49,13 @@
           <button class="btn btn-warning" id="toggleOrdersButton" type="button">ඇණවුම් විවෘත කරන්න</button>
           <button class="btn btn-soft" id="copyLinkButton" type="button">Customer Link Copy</button>
         </div>
+        <div class="notification-setup">
+          <div>
+            <strong>⏰ ඇණවුම් අවසන් වන විට Notification</strong>
+            <p id="notificationStatus" class="muted small">Notification සක්‍රිය කර නැත. Phone එකේ අවසරය ලබාදෙන්න.</p>
+          </div>
+          <button class="btn btn-soft" id="enableNotificationButton" type="button">Notification සක්‍රිය කරන්න</button>
+        </div>
         <p class="muted small">දිනය සහ කෑම විස්තරය Save කර, පසුව ඇණවුම් විවෘත කරන්න. වසා දැමූ විට අලුත් ඇණවුම් භාරගන්නේ නැත.</p>
       </section>
 
@@ -77,7 +84,7 @@
         <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.7</footer>
+    <footer class="admin-footer">Food Order System · Version 1.8</footer>
   </main>
   <div class="update-overlay" id="updateOverlay" hidden><div class="update-dialog"><div class="update-icon">⬆️</div><h2>අලුත් Update එකක් තිබේ!</h2><p>Food Order Management App එකේ අලුත් සංස්කරණයක් සූදානම්. දැන් Update කරන්නද?</p><div class="action-row"><button class="btn btn-primary" id="applyUpdateButton" type="button">දැන් Update කරන්න</button><button class="btn btn-soft" id="laterUpdateButton" type="button">පසුව</button></div></div></div>
   <script type="module" src="./admin.js"></script>

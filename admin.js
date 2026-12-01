@@ -9,6 +9,10 @@ const $ = id => document.getElementById(id);
 let db, orders = [], activeOrder = null, ordersUnsubscribe = null;
 let selectedDate = "";
 let dateRolloverBusy = false;
+let notificationRegistration = null;
+let closingNotificationTimer = null;
+let notificationWasHandled = false;
+const NOTIFICATION_PREF_KEY = "foodOrderClosingNotificationEnabled";
 const DEFAULTS = { openingTime: "07:00", closingTime: "10:00", cancelMinutes: 2 };
 
 function message(text, error = false) {
@@ -90,6 +94,7 @@ async function loadSettings() {
   $("closingTime").value = activeOrder.closingTime || DEFAULTS.closingTime;
   $("cancelMinutes").value = String(activeOrder.cancelMinutes || DEFAULTS.cancelMinutes);
   updateOrderStatus();
+  scheduleClosingNotification();
 }
 function listenForOrders(date) {
   selectedDate = date;
@@ -99,6 +104,7 @@ function listenForOrders(date) {
     orders = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || "").localeCompare(b.name || "", "si"));
     renderOrders();
     $("listMessage").textContent = `මෙම දිනය සඳහා ඇණවුම් ${orders.length}ක් ඇත.`;
+    if (new URLSearchParams(location.search).get("downloadOrders") === "1") handleNotificationDownloadRequest();
   }, error => { console.error(error); $("listMessage").textContent = "ඇණවුම් ලබාගැනීමට නොහැකි වුණා: " + error.message; });
 }
 async function refreshAll() {
@@ -149,6 +155,111 @@ async function downloadOrderImage() {
   a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
   alert("ඇණවුම් රූපය Download කළා. දැන් WhatsApp එකට Upload කරන්න.");
 }
+function closingTimeDate(dateValue, timeValue) {
+  if (!dateValue || !timeValue) return null;
+  // Construct the target instant using Sri Lanka's fixed UTC+05:30 offset.
+  const target = new Date(`${dateValue}T${timeValue}:00+05:30`);
+  return Number.isNaN(target.getTime()) ? null : target;
+}
+function updateNotificationStatus(text) {
+  const el = $("notificationStatus");
+  if (el) el.textContent = text;
+}
+async function prepareClosingNotifications() {
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+    updateNotificationStatus("මෙම Browser එකේ Notification පහසුකම සහාය නොදක්වයි.");
+    $("enableNotificationButton").disabled = true;
+    return;
+  }
+  try {
+    notificationRegistration = await navigator.serviceWorker.register("./service-worker.js", {
+      scope: "./", updateViaCache: "none"
+    });
+    if (localStorage.getItem(NOTIFICATION_PREF_KEY) === "yes" && Notification.permission === "granted") {
+      $("enableNotificationButton").textContent = "Notification සක්‍රියයි";
+      updateNotificationStatus("Notification අවසරය ලබාදී ඇත. App එක විවෘතව/Background ක්‍රියාත්මකව තිබෙන විට නියමිත වේලාවට මතක් කරයි.");
+      scheduleClosingNotification();
+    } else {
+      updateNotificationStatus("පළමු වරට “Notification සක්‍රිය කරන්න” ඔබා අවසරය ලබාදෙන්න.");
+    }
+  } catch (error) {
+    console.warn("Notification setup failed:", error);
+    updateNotificationStatus("Notification සකස් කිරීමට නොහැකි වුණා. Chrome අවසර පරීක්ෂා කරන්න.");
+  }
+}
+async function enableClosingNotifications() {
+  if (!("Notification" in window)) return alert("මෙම Browser එක Notification සඳහා සහාය නොදක්වයි.");
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      updateNotificationStatus("Notification අවසරය ලබාදී නැහැ. Chrome Site Settings තුළ Notifications Allow කරන්න.");
+      return;
+    }
+    notificationRegistration = notificationRegistration || await navigator.serviceWorker.register("./service-worker.js", { scope: "./", updateViaCache: "none" });
+    localStorage.setItem(NOTIFICATION_PREF_KEY, "yes");
+    $("enableNotificationButton").textContent = "Notification සක්‍රියයි";
+    updateNotificationStatus("Notification සක්‍රියයි. අවසන් වේලාවට ළඟා වූ විට මතක් කිරීමක් පෙන්වීමට උත්සාහ කරයි.");
+    scheduleClosingNotification();
+    alert("Notification අවසරය සාර්ථකයි. නියමිත වේලාවට මතක් කිරීමක් ලැබීමට Management App එක Background එකේ ක්‍රියාත්මකව තිබිය යුතුයි.");
+  } catch (error) {
+    console.error(error);
+    alert("Notification සක්‍රිය කිරීමට නොහැකි වුණා: " + error.message);
+  }
+}
+function scheduleClosingNotification() {
+  if (closingNotificationTimer) clearTimeout(closingNotificationTimer);
+  if (localStorage.getItem(NOTIFICATION_PREF_KEY) !== "yes" || Notification.permission !== "granted") return;
+  if (!activeOrder?.date || !activeOrder?.closingTime) return;
+
+  const target = closingTimeDate(activeOrder.date, activeOrder.closingTime);
+  if (!target) return;
+  const delay = target.getTime() - Date.now();
+  if (delay <= 0) {
+    updateNotificationStatus("අද ඇණවුම් අවසන් වන වේලාව පසු වී ඇත. හෙට දිනය සඳහා නැවත සකස් වේ.");
+    return;
+  }
+  updateNotificationStatus(`අද ${activeOrder.closingTime} ට Notification මතක් කිරීම සකසා ඇත. App එක Background එකේ ක්‍රියාත්මකව තිබිය යුතුයි.`);
+  closingNotificationTimer = setTimeout(async () => {
+    try {
+      const registration = notificationRegistration || await navigator.serviceWorker.ready;
+      await registration.showNotification("Food Order – ඇණවුම් අවසන්", {
+        body: `අද ඇණවුම් අවසන් වන වේලාව ${activeOrder?.closingTime || ""}. Order Image එක ලබාගන්න Touch කරන්න.`,
+        icon: "./admin-icon-192.png",
+        badge: "./admin-icon-192.png",
+        tag: `food-order-closing-${activeOrder?.date || sriLankaToday()}`,
+        renotify: false,
+        data: { url: `./admin.html?downloadOrders=1&date=${encodeURIComponent(activeOrder?.date || sriLankaToday())}` }
+      });
+      updateNotificationStatus("අවසන් වේලාව සඳහා Notification එක යැව්වා.");
+    } catch (error) {
+      console.error("Could not show closing notification:", error);
+      updateNotificationStatus("Notification පෙන්වීමට නොහැකි වුණා. Browser අවසර සහ Battery settings පරීක්ෂා කරන්න.");
+    }
+  }, Math.min(delay, 2147480000));
+}
+async function handleNotificationDownloadRequest() {
+  const params = new URLSearchParams(location.search);
+  if (params.get("downloadOrders") !== "1" || notificationWasHandled) return;
+  notificationWasHandled = true;
+  const requestedDate = params.get("date");
+  if (requestedDate && requestedDate !== $("activeDate").value) {
+    $("activeDate").value = requestedDate;
+    listenForOrders(requestedDate);
+  }
+  // Wait for the live Firestore query to populate the order list before generating the image.
+  const started = Date.now();
+  const waitForOrders = () => {
+    if (orders.length > 0 || Date.now() - started > 12000) {
+      history.replaceState({}, "", location.pathname);
+      if (orders.length > 0) downloadOrderImage();
+      else alert("එම දිනය සඳහා ඇණවුම් හමු නොවීය. Management App එකෙන් දිනය තෝරා Image / WhatsApp ඔබන්න.");
+      return;
+    }
+    setTimeout(waitForOrders, 400);
+  };
+  waitForOrders();
+}
+
 async function copyCustomerLink() {
   const link = new URL("./index.html", window.location.href).href;
   try { await navigator.clipboard.writeText(link); alert("Customer Link එක Copy කළා."); }
@@ -165,7 +276,7 @@ $("saveSettingsButton").addEventListener("click", async () => {
   try {
     activeOrder = { ...activeOrder, date, title, openingTime, closingTime, openingMinute: toMinutes(openingTime), closingMinute: toMinutes(closingTime), cancelMinutes };
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
-    updateOrderStatus(); if (selectedDate !== date) listenForOrders(date);
+    updateOrderStatus(); scheduleClosingNotification(); if (selectedDate !== date) listenForOrders(date);
     message("කෑම, දිනය, විවෘත/අවසන් වේලාව සහ Cancel කාලය Save කළා.");
   } catch (error) { console.error(error); alert("සැකසුම් Save කිරීමට නොහැකි වුණා. " + error.message); }
 });
@@ -176,13 +287,14 @@ $("toggleOrdersButton").addEventListener("click", async () => {
   try {
     activeOrder = { ...activeOrder, isOpen: next };
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
-    updateOrderStatus(); message(next ? "ඇණවුම් විවෘත කළා. නියමිත වේලාව තුළ පමණක් Orders භාරගනී." : "ඇණවුම් වසා දැමුවා.");
+    updateOrderStatus(); scheduleClosingNotification(); message(next ? "ඇණවුම් විවෘත කළා. නියමිත වේලාව තුළ පමණක් Orders භාරගනී." : "ඇණවුම් වසා දැමුවා.");
   } catch (error) { activeOrder.isOpen = !next; updateOrderStatus(); alert("තත්ත්වය වෙනස් කිරීමට නොහැකි වුණා. " + error.message); }
 });
 $("activeDate").addEventListener("change", e => listenForOrders(e.target.value));
 $("searchInput").addEventListener("input", renderOrders);
 $("refreshButton").addEventListener("click", () => listenForOrders($("activeDate").value || sriLankaToday()));
 $("imageButton").addEventListener("click", downloadOrderImage);
+$("enableNotificationButton").addEventListener("click", enableClosingNotifications);
 $("copyLinkButton").addEventListener("click", copyCustomerLink);
 async function checkSriLankaDateRollover() {
   if (!db || !activeOrder || dateRolloverBusy) return;
@@ -195,6 +307,7 @@ async function checkSriLankaDateRollover() {
     $("activeDate").value = today;
     listenForOrders(today);
     updateOrderStatus();
+    scheduleClosingNotification();
     message("අලුත් දිනය ආරම්භ වුණා. අද දිනයට ඇණවුම් සැකසුම සූදානම්. ඇණවුම් භාරගැනීමට Open කරන්න.");
   } catch (error) {
     console.error("Date rollover failed:", error);
@@ -203,5 +316,5 @@ async function checkSriLankaDateRollover() {
 setInterval(() => { updateOrderStatus(); checkSriLankaDateRollover(); }, 10000);
 
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) message("firebase-config.js තුළ Firebase Configuration එක පරීක්ෂා කරන්න.", true);
-else { try { const app = initializeApp(firebaseConfig); db = getFirestore(app); refreshAll(); } catch (error) { console.error(error); message("Firebase වෙත සම්බන්ධ වීමට නොහැකි වුණා: " + error.message, true); } }
+else { try { const app = initializeApp(firebaseConfig); db = getFirestore(app); refreshAll().then(() => handleNotificationDownloadRequest()); prepareClosingNotifications(); } catch (error) { console.error(error); message("Firebase වෙත සම්බන්ධ වීමට නොහැකි වුණා: " + error.message, true); } }
 window.addEventListener("beforeunload", () => ordersUnsubscribe?.());
