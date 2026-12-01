@@ -65,3 +65,22 @@ NOTIFICATION LIMITATION
 -----------------------
 මෙය server push හෝ Android native alarm එකක් නොවේ. Pure PWA එකකට phone එක lock වූ විට, browser එක OS එකෙන් suspend/kill කළහොත්, battery saver ක්‍රියාත්මක වූ විට හෝ app එක force-stop කළ විට නියමිත වේලාවට notification එක පෙන්වීම සහතික කළ නොහැක.
 Reliable scheduled notification සඳහා server-side push service එකක් හෝ native Android app/background alarm එකක් අවශ්‍ය විය හැක. මෙම version එක නොමිලේ best-effort local notification එකක් පමණක් සපයයි.
+
+
+VERSION 1.9 - CUSTOMER ORDER RECEIPT
+- Customer submits an order and sees a generated image receipt for their own order.
+- Customer can download or share the receipt image.
+- Customer page does not provide edit or cancel/delete controls after submission.
+- Duplicate protection: same normalized name + phone number + order date uses the same Firestore document ID; Firestore create-only rules reject a second submission.
+- No Firestore Rules update is required for this feature; existing rules already reject duplicate document IDs and deny customer updates.
+
+
+V1.10 Customer Live Order Board:
+- Customer App එකේ අද දවසේ සියලුම ඇණවුම් සජීවීව පෙන්වයි.
+- නම සහ කෑම ප්‍රමාණය පමණක් පෙන්වයි; දුරකථන අංක සඟවා ඇත.
+- මුළු ඇණවුම් ගණන සහ මුළු කෑම ප්‍රමාණය පෙන්වයි.
+- සම්පූර්ණ ලැයිස්තුව Image එකක් ලෙස Download කළ හැකියි.
+- Customer පැත්තෙන් Edit/Delete පහසුකම් නැත.
+
+
+Version 1.11: Customer App එකේ Order Image සහ සියලු Order List Image Download/Share බොත්තම් ඉවත් කර ඇත. Customerලාට ලැයිස්තුව සහ තමන්ගේ Order විස්තර තිරයේ පමණක් බැලිය හැක. Image Download පහසුකම Management App එකේ පමණක් පවතී.

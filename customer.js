@@ -1,10 +1,10 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, onSnapshot, setDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, onSnapshot, setDoc, serverTimestamp, collection, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
 const form = $("orderForm"), submitButton = $("submitButton");
-let db, activeOrder = null, unsubscribeOrder = null, pendingOrder = null, submittedOrderRef = null, cancelTimer = null, cancelUntilMs = 0;
+let db, activeOrder = null, unsubscribeOrder = null, unsubscribePublicOrders = null, publicOrdersDate = null, pendingOrder = null, customerOrderBlob = null;
 function showMessage(text, type = "success") {
   const box = $("formMessage"); box.textContent = text;
   box.className = `message-box ${type === "error" ? "message-error" : "message-success"}`;
@@ -30,6 +30,7 @@ function canOrderNow() { return Boolean(activeOrder?.isOpen) && activeOrder?.dat
 function orderWindowText(order) { return `ඇණවුම් කළ හැක්කේ ${order.openingTime || "07:00"} සිට ${order.closingTime || "10:00"} දක්වා පමණයි.`; }
 function setOrderState(order) {
   activeOrder = order;
+  listenForPublicOrders(order?.date || sriLankaToday());
   const available = canOrderNow();
   $("orderTitle").textContent = order?.title || (order ? "කෑම ඇණවුම්" : "ඇණවුම් තවම ආරම්භ කර නැත");
   const today = sriLankaToday();
@@ -47,26 +48,107 @@ function setOrderState(order) {
     showMessage(orderWindowText(order));
   }
 }
+async function renderPublicOrders(rows, date) {
+  const list = $("publicOrderList"), image = $("publicOrdersImage");
+  list.replaceChildren();
+  const sorted = rows.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "", "si"));
+  sorted.forEach((order, index) => {
+    const row = document.createElement("div"); row.className = "public-order-row";
+    const number = document.createElement("span"); number.className = "public-order-number"; number.textContent = String(index + 1);
+    const name = document.createElement("span"); name.className = "public-order-name"; name.textContent = order.name || "නම සඳහන් නැත";
+    const qty = document.createElement("strong"); qty.className = "public-order-qty"; qty.textContent = `${Number(order.quantity || 0)}ක්`;
+    row.append(number, name, qty); list.append(row);
+  });
+  const totalMeals = sorted.reduce((sum, order) => sum + Number(order.quantity || 0), 0);
+  $("publicOrderCount").textContent = String(sorted.length);
+  $("publicMealTotal").textContent = String(totalMeals);
+  $("publicOrdersEmpty").hidden = sorted.length > 0;
+  if (document.fonts?.ready) await document.fonts.ready;
+  const rowHeight = 76, headerHeight = 300, footerHeight = 145;
+  const canvas = document.createElement("canvas"); canvas.width = 1000; canvas.height = headerHeight + Math.max(sorted.length, 1) * rowHeight + footerHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#f5f7f5"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#123b2b"; ctx.fillRect(0, 0, canvas.width, 235);
+  ctx.fillStyle = "#b9f2cd"; ctx.font = "700 25px Inter, sans-serif"; ctx.fillText("FOOD ORDER – LIVE LIST", 55, 62);
+  ctx.fillStyle = "#fff"; ctx.font = "800 43px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("අද ලැබුණු කෑම ඇණවුම්", 55, 132);
+  ctx.font = "500 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(`දිනය: ${formatDate(date)}`, 55, 190);
+  ctx.fillStyle = "#e2eee6"; ctx.fillRect(55, 260, 890, 62);
+  ctx.fillStyle = "#24543a"; ctx.font = "700 24px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("අංකය", 78, 300); ctx.fillText("නම", 190, 300); ctx.fillText("කෑම ප්‍රමාණය", 770, 300);
+  sorted.forEach((order, index) => {
+    const y = 322 + index * rowHeight;
+    ctx.fillStyle = index % 2 ? "#fff" : "#edf3ef"; ctx.fillRect(55, y, 890, rowHeight);
+    ctx.fillStyle = "#202923"; ctx.font = "600 25px Inter, sans-serif"; ctx.fillText(String(index + 1), 82, y + 48);
+    ctx.font = "600 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(String(order.name || "").slice(0, 30), 190, y + 48);
+    ctx.font = "700 26px 'Noto Sans Sinhala', sans-serif"; ctx.textAlign = "right"; ctx.fillText(`${Number(order.quantity || 0)}ක්`, 910, y + 48); ctx.textAlign = "left";
+  });
+  const footerY = 322 + sorted.length * rowHeight + 55;
+  ctx.fillStyle = "#123b2b"; ctx.font = "700 27px 'Noto Sans Sinhala', sans-serif";
+  ctx.fillText(`මුළු ඇණවුම්: ${sorted.length}    |    මුළු කෑම ප්‍රමාණය: ${totalMeals}`, 55, footerY);
+  ctx.fillStyle = "#6d786f"; ctx.font = "400 18px Inter, sans-serif"; ctx.fillText("දුරකථන අංක පුද්ගලිකත්වය සඳහා පෙන්වන්නේ නැත", 55, canvas.height - 28);
+  const publicListBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (publicListBlob) {
+    const url = URL.createObjectURL(publicListBlob);
+    if (image.dataset.objectUrl) URL.revokeObjectURL(image.dataset.objectUrl);
+    image.src = url; image.dataset.objectUrl = url;
+  }
+}
+function listenForPublicOrders(date) {
+  if (!db || !date || publicOrdersDate === date) return;
+  publicOrdersDate = date;
+  if (unsubscribePublicOrders) unsubscribePublicOrders();
+  $("publicOrdersDate").textContent = `දිනය: ${formatDate(date)}`;
+  $("publicOrdersLoading").hidden = false;
+  unsubscribePublicOrders = onSnapshot(query(collection(db, "orders"), where("orderDate", "==", date)), snapshot => {
+    const rows = snapshot.docs.map(item => item.data());
+    $("publicOrdersLoading").hidden = true;
+    renderPublicOrders(rows, date).catch(error => console.error("Public order image error", error));
+  }, error => {
+    console.error("Public orders listener error", error);
+    $("publicOrdersLoading").textContent = "ඇණවුම් ලැයිස්තුව ලබාගැනීමට නොහැකි වුණා.";
+    $("publicOrdersLoading").hidden = false;
+  });
+}
 async function sha256(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
 }
 function hideConfirmation() { $("confirmPanel").hidden = true; pendingOrder = null; }
-function stopCancelTimer() { if (cancelTimer) clearInterval(cancelTimer); cancelTimer = null; }
-function updateCancelCountdown() {
-  const remaining = Math.max(0, Math.ceil((cancelUntilMs - Date.now()) / 1000));
-  if (remaining <= 0) {
-    stopCancelTimer(); $("cancelOrderButton").disabled = true;
-    $("cancelMessage").textContent = "අවලංගු කිරීමේ කාලය අවසන් වී ඇත. අවශ්‍ය නම් ඇණවුම් භාරගන්නා පුද්ගලයා අමතන්න.";
-    return;
-  }
-  $("cancelMessage").textContent = `වැරදි ඇණවුමක් නම් තව ${remaining} තත්පර ඇතුළත අවලංගු කළ හැක.`;
+async function makeCustomerOrderImage(order) {
+  if (document.fonts?.ready) await document.fonts.ready;
+  const canvas = document.createElement("canvas");
+  canvas.width = 900; canvas.height = 760;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#f5f7f5"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#123b2b"; ctx.fillRect(0, 0, canvas.width, 230);
+  ctx.fillStyle = "#b9f2cd"; ctx.font = "700 25px Inter, sans-serif"; ctx.fillText("FOOD ORDER", 55, 65);
+  ctx.fillStyle = "#fff"; ctx.font = "800 43px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("ඔබගේ කෑම ඇණවුම", 55, 135);
+  ctx.font = "500 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(`දිනය: ${formatDate(order.orderDate)}`, 55, 185);
+  ctx.fillStyle = "#25352c"; ctx.font = "700 31px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(String(order.title || "අද දවසේ කෑම").slice(0, 28), 55, 305);
+  const rows = [["නම", order.name], ["දුරකථන අංකය", order.phone], ["කෑම ප්‍රමාණය", String(order.quantity)]];
+  rows.forEach(([label, value], i) => {
+    const y = 355 + i * 105;
+    ctx.fillStyle = i % 2 ? "#fff" : "#eaf1ec"; ctx.fillRect(55, y, 790, 88);
+    ctx.fillStyle = "#24543a"; ctx.font = "700 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(label, 80, y + 54);
+    ctx.fillStyle = "#202923"; ctx.font = "600 28px 'Noto Sans Sinhala', sans-serif"; ctx.textAlign = "right"; ctx.fillText(String(value), 810, y + 54); ctx.textAlign = "left";
+  });
+  ctx.fillStyle = "#123b2b"; ctx.font = "700 26px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("ඔබගේ ඇණවුම අපට ලැබී ඇත. ස්තූතියි!", 55, 710);
+  return await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+}
+async function showCustomerOrder(order) {
+  customerOrderBlob = await makeCustomerOrderImage(order);
+  if (!customerOrderBlob) throw new Error("image-generation-failed");
+  const url = URL.createObjectURL(customerOrderBlob);
+  const image = $("customerOrderImage");
+  if (image.dataset.objectUrl) URL.revokeObjectURL(image.dataset.objectUrl);
+  image.src = url; image.dataset.objectUrl = url;
+  $("customerOrderResult").hidden = false;
+  form.hidden = true;
+  $("confirmPanel").hidden = true;
+  $("customerOrderResult").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 async function confirmOrder() {
   if (!pendingOrder || !canOrderNow()) { hideConfirmation(); showMessage("දැන් ඇණවුම් භාරගන්නේ නැහැ. " + (activeOrder ? orderWindowText(activeOrder) : ""), "error"); return; }
   const order = pendingOrder;
-  const cancelMinutes = Math.min(10, Math.max(1, Number(activeOrder.cancelMinutes || 2)));
-  const cancelDate = new Date(Date.now() + cancelMinutes * 60000);
   $("confirmOrderButton").disabled = true; $("confirmOrderButton").textContent = "යවමින්...";
   try {
     const ref = doc(db, "orders", order.id);
@@ -74,20 +156,12 @@ async function confirmOrder() {
       name: order.name, normalizedName: order.normalizedName, phone: order.phone, quantity: order.quantity,
       orderDate: activeOrder.date, createdAt: serverTimestamp()
     });
-    submittedOrderRef = ref;
-    try {
-      const saved = await getDoc(ref);
-      const createdAt = saved.exists() ? saved.data().createdAt : null;
-      cancelUntilMs = (createdAt?.toMillis ? createdAt.toMillis() : Date.now()) + cancelMinutes * 60000;
-    } catch { cancelUntilMs = Date.now() + cancelMinutes * 60000; }
-    hideConfirmation(); form.reset(); $("cancelPanel").hidden = false;
     showMessage("ඔබගේ ඇණවුම සාර්ථකව ලැබුණා! ස්තූතියි.");
-    $("cancelOrderButton").disabled = false; updateCancelCountdown();
-    stopCancelTimer(); cancelTimer = setInterval(updateCancelCountdown, 1000);
+    await showCustomerOrder({ ...order, orderDate: activeOrder.date, title: activeOrder.title });
   } catch (error) {
     console.error(error);
-    if (error.code === "permission-denied" || error.code === "already-exists") showMessage("මෙම නමින් අද ඇණවුමක් දැනටමත් ලැබී තිබෙනවා. වෙනසක් අවශ්‍ය නම් ඇණවුම් භාරගන්නා පුද්ගලයා අමතන්න.", "error");
-    else showMessage("ඇණවුම යැවීමට නොහැකි වුණා. Internet සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.", "error");
+    if (error.code === "permission-denied" || error.code === "already-exists") showMessage("මෙම නම සහ දුරකථන අංකයෙන් අද ඇණවුමක් දැනටමත් ලැබී තිබෙනවා. දෙවැනි ඇණවුමක් යැවිය නොහැක.", "error");
+    else showMessage("ඇණවුම යැවීමට හෝ රූපය සෑදීමට නොහැකි වුණා. Internet සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.", "error");
   } finally { $("confirmOrderButton").disabled = false; $("confirmOrderButton").textContent = "ඔව්, ඇණවුම තහවුරු කරන්න"; }
 }
 
@@ -119,17 +193,9 @@ if (!configIsReady()) {
     });
     $("confirmOrderButton").addEventListener("click", confirmOrder);
     $("editOrderButton").addEventListener("click", () => { hideConfirmation(); showMessage("ඔබගේ තොරතුරු නැවත පරීක්ෂා කර Submit කරන්න."); });
-    $("cancelOrderButton").addEventListener("click", async () => {
-      if (!submittedOrderRef || Date.now() > cancelUntilMs) return updateCancelCountdown();
-      if (!confirm("ඔබගේ ඇණවුම අවලංගු කරන්නද?")) return;
-      try {
-        await deleteDoc(submittedOrderRef); submittedOrderRef = null; stopCancelTimer();
-        $("cancelPanel").hidden = true; showMessage("ඔබගේ ඇණවුම අවලංගු කළා.", "success");
-      } catch (error) { console.error(error); showMessage("අවලංගු කිරීමට නොහැකි වුණා. ඇණවුම් භාරගන්නා පුද්ගලයා අමතන්න.", "error"); }
-    });
     setInterval(() => { if (activeOrder) setOrderState(activeOrder); }, 10000);
   } catch (error) {
     console.error(error); showMessage("System එකට සම්බන්ධ වීමට නොහැකි වුණා. පසුව නැවත උත්සාහ කරන්න.", "error"); submitButton.disabled = true;
   }
 }
-window.addEventListener("beforeunload", () => { unsubscribeOrder?.(); stopCancelTimer(); });
+window.addEventListener("beforeunload", () => { unsubscribeOrder?.(); unsubscribePublicOrders?.(); const image = $("customerOrderImage"); if (image?.dataset.objectUrl) URL.revokeObjectURL(image.dataset.objectUrl); const publicImage = $("publicOrdersImage"); if (publicImage?.dataset.objectUrl) URL.revokeObjectURL(publicImage.dataset.objectUrl); });

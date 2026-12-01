@@ -68,10 +68,25 @@
           <button class="btn btn-warning" id="editOrderButton" type="button">නැවත සංස්කරණය කරන්න</button>
         </div>
       </section>
-      <section class="cancel-panel" id="cancelPanel" hidden>
-        <h2>✅ ඇණවුම ලැබුණා</h2>
-        <p id="cancelMessage"></p>
-        <button class="btn btn-warning" id="cancelOrderButton" type="button">ඇණවුම අවලංගු කරන්න</button>
+      <section class="customer-order-result" id="customerOrderResult" hidden>
+        <h2>✅ ඔබගේ ඇණවුම සාර්ථකයි</h2>
+        <p class="result-note">ඔබ ලබාදුන් ඇණවුමේ විස්තර පහතින් බලන්න. මෙම පිටුවෙන් ඇණවුම සංස්කරණය හෝ අවලංගු කළ නොහැක.</p>
+        <img id="customerOrderImage" alt="ඔබගේ කෑම ඇණවුම් විස්තර" />
+      </section>
+      <section class="public-orders-card" aria-live="polite">
+        <div class="public-orders-heading">
+          <div><p class="muted-label">LIVE ORDER BOARD</p><h2>අද ඇණවුම් ලැයිස්තුව</h2><p class="muted" id="publicOrdersDate"></p></div>
+          <span class="live-pill">● LIVE</span>
+        </div>
+        <div class="public-order-totals">
+          <div><span>ඇණවුම් කළ අය</span><strong id="publicOrderCount">0</strong></div>
+          <div><span>මුළු කෑම ප්‍රමාණය</span><strong id="publicMealTotal">0</strong></div>
+        </div>
+        <p id="publicOrdersLoading" class="muted">ඇණවුම් ලැයිස්තුව ලබාගනිමින්...</p>
+        <p id="publicOrdersEmpty" class="muted" hidden>තවම කිසිවෙක් ඇණවුම් කර නැහැ.</p>
+        <div id="publicOrderList" class="public-order-list"></div>
+        <p class="public-privacy-note">දුරකථන අංක පෙන්වන්නේ නැහැ. මෙම ලැයිස්තුව බැලීමට පමණයි; Edit / Delete පහසුකම් නැහැ.</p>
+        <img id="publicOrdersImage" class="public-orders-image" alt="අද සියලුම කෑම ඇණවුම් ලැයිස්තුව - දුරකථන අංක නොමැතිව" />
       </section>
     </section>
     <footer class="customer-footer">ඔබගේ ඇණවුමට ස්තූතියි! ❤️</footer>

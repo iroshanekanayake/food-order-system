@@ -141,3 +141,28 @@ td:last-child,th:last-child{text-align:right}
 .notification-setup strong{font-family:"Noto Sans Sinhala",sans-serif;font-size:13px;color:#f1f5f2}
 .notification-setup .small{margin:5px 0 0;line-height:1.6}
 @media(max-width:560px){.notification-setup{align-items:stretch;flex-direction:column}.notification-setup .btn{width:100%}}
+
+/* v1.9: customer-only order receipt image; no edit/cancel controls */
+.customer-order-result{margin-top:18px;padding:18px;border:1px solid #cfe5d5;border-radius:16px;background:#f2faf4;color:#1e3326}
+.customer-order-result h2{font-family:"Noto Sans Sinhala",sans-serif;font-size:18px;margin:0 0 8px}
+.customer-order-result .result-note{font-family:"Noto Sans Sinhala",sans-serif;font-size:12px;line-height:1.7;color:#64756a}
+.customer-order-result img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #dce7df;margin:12px 0}
+.customer-order-result .action-row .btn{flex:1}
+@media(max-width:560px){.customer-order-result .action-row{flex-direction:column}.customer-order-result .action-row .btn{width:100%}}
+
+
+/* Customer-facing live order board: read-only, phone numbers are never rendered. */
+.public-orders-card{margin-top:22px;padding:20px;border:1px solid #dce7df;border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(18,59,43,.06)}
+.public-orders-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.public-orders-heading h2{font-family:"Noto Sans Sinhala",sans-serif;font-size:19px;margin:4px 0}
+.live-pill{white-space:nowrap;border-radius:30px;background:#e7f7ec;color:#17663a;padding:7px 11px;font-size:11px;font-weight:800}
+.public-order-totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.public-order-totals>div{padding:13px;border-radius:12px;background:#edf5ef;display:flex;flex-direction:column;gap:5px}
+.public-order-totals span{font-family:"Noto Sans Sinhala",sans-serif;font-size:11px;color:#607267}
+.public-order-totals strong{font-size:26px;color:#123b2b}
+.public-order-list{display:flex;flex-direction:column;gap:7px}
+.public-order-row{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:10px;padding:12px;border-radius:10px;background:#f5f8f5}
+.public-order-number{color:#718076;font-size:13px}.public-order-name{font-family:"Noto Sans Sinhala",sans-serif;font-size:14px;color:#24352b;overflow-wrap:anywhere}.public-order-qty{font-family:"Noto Sans Sinhala",sans-serif;color:#17663a;font-size:14px}
+.public-privacy-note{font-family:"Noto Sans Sinhala",sans-serif;color:#758078;font-size:11px;line-height:1.7;margin:14px 0}
+.public-orders-image{display:block;width:100%;height:auto;border:1px solid #dce7df;border-radius:10px;margin:12px 0}
+@media(max-width:560px){.public-orders-card{padding:15px}.public-orders-heading h2{font-size:17px}}

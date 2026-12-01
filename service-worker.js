@@ -1,4 +1,4 @@
-const CACHE_NAME = 'food-order-pwa-v1.8';
+const CACHE_NAME = 'food-order-pwa-v1.11';
 const APP_SHELL = [
   './', './index.html', './admin.html', './style.css',
   './customer.js', './admin.js', './firebase-config.js', './pwa.js',
