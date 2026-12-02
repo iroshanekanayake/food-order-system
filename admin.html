@@ -29,12 +29,13 @@
 
     <div id="dashboard">
       <section class="card settings-card">
+        <div class="settings-topbar"><div><p class="eyebrow">CONTROL CENTER</p><h2>අද ඇණවුම් පාලනය</h2><p class="muted small">කාලසටහන සහ දෛනික සැකසුම්</p></div><div class="settings-top-actions"><span class="status-pill" id="orderStatus">ඇණවුම් වසා ඇත</span><button class="btn btn-settings" id="settingsToggleButton" type="button" aria-expanded="false">⚙️ Settings</button></div></div>
+        <div id="settingsPanel" hidden>
         <div class="section-heading">
           <div>
             <h2>අද ඇණවුම් සැකසුම්</h2>
             <p class="muted">පාරිභෝගික Form එකේ පෙන්වන දිනය සහ කෑම වර්ගය</p>
           </div>
-          <span class="status-pill" id="orderStatus">ඇණවුම් වසා ඇත</span>
         </div>
         <div class="settings-grid">
           <div><label for="activeDate">ඇණවුම් දිනය</label><input id="activeDate" type="date"></div>
@@ -43,10 +44,10 @@
           <div><label for="closingTime">ඇණවුම් අවසන් වන වේලාව</label><input id="closingTime" type="time" value="10:00"></div>
           <div><label for="cancelMinutes">Order එක අවලංගු කිරීමට ලැබෙන කාලය (මිනිත්තු)</label><select id="cancelMinutes"><option value="1">මිනිත්තු 1</option><option value="2" selected>මිනිත්තු 2</option><option value="3">මිනිත්තු 3</option><option value="5">මිනිත්තු 5</option><option value="10">මිනිත්තු 10</option></select></div>
         </div>
-        <p class="muted small">නියමිත වේලාව අවසන් වූ විට Customer App එකෙන් අලුත් ඇණවුම් භාරගැනීම ස්වයංක්‍රීයව නවතී. අවශ්‍ය නම් “ඇණවුම් වසා දමන්න” බොත්තමෙන් ඊට කලින් වසා දැමිය හැක.</p>
+        <p class="muted small">Save කළ පසු ආරම්භක වේලාවට Orders ස්වයංක්‍රීයව විවෘත වී අවසන් වේලාවට වසා දමයි. කාලසටහන අක්‍රිය කළහොත් Orders භාරගන්නේ නැහැ.</p>
         <div class="action-row">
           <button class="btn btn-primary" id="saveSettingsButton" type="button">සැකසුම් Save කරන්න</button>
-          <button class="btn btn-warning" id="toggleOrdersButton" type="button">ඇණවුම් විවෘත කරන්න</button>
+          <button class="btn btn-warning" id="toggleOrdersButton" type="button">කාලසටහන සක්‍රිය කරන්න</button>
           <button class="btn btn-soft" id="copyLinkButton" type="button">Customer Link Copy</button>
         </div>
         <div class="notification-setup">
@@ -56,7 +57,8 @@
           </div>
           <button class="btn btn-soft" id="enableNotificationButton" type="button">Notification සක්‍රිය කරන්න</button>
         </div>
-        <p class="muted small">දිනය සහ කෑම විස්තරය Save කර, පසුව ඇණවුම් විවෘත කරන්න. වසා දැමූ විට අලුත් ඇණවුම් භාරගන්නේ නැත.</p>
+        <p class="muted small">Settings තුළින් කාලසටහන Save කළ පසු නියමිත වේලාවට Orders ස්වයංක්‍රීයව විවෘත සහ වසා දමයි.</p>
+        </div>
       </section>
 
       <section class="stats-grid">
@@ -84,7 +86,7 @@
         <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.8</footer>
+    <footer class="admin-footer">Food Order System · Version 1.12</footer>
   </main>
   <div class="update-overlay" id="updateOverlay" hidden><div class="update-dialog"><div class="update-icon">⬆️</div><h2>අලුත් Update එකක් තිබේ!</h2><p>Food Order Management App එකේ අලුත් සංස්කරණයක් සූදානම්. දැන් Update කරන්නද?</p><div class="action-row"><button class="btn btn-primary" id="applyUpdateButton" type="button">දැන් Update කරන්න</button><button class="btn btn-soft" id="laterUpdateButton" type="button">පසුව</button></div></div></div>
   <script type="module" src="./admin.js"></script>

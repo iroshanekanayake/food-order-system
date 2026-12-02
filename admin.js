@@ -64,12 +64,21 @@ async function removeOrder(id) {
   try { await deleteDoc(doc(db, "orders", id)); message("ඇණවුම මකා දැමුවා."); }
   catch (error) { alert("ඇණවුම මකා දැමීමට නොහැකි වුණා. " + error.message); }
 }
+function scheduleWindowState(settings) {
+  const start = toMinutes(settings?.openingTime || DEFAULTS.openingTime);
+  const end = toMinutes(settings?.closingTime || DEFAULTS.closingTime);
+  const now = slMinutesNow();
+  if (start < 0 || end < 0 || start === end) return "invalid";
+  if (start < end) return now < start ? "waiting" : now >= end ? "ended" : "open";
+  return now >= start || now < end ? "open" : "waiting";
+}
 function updateOrderStatus() {
-  const manualOpen = Boolean(activeOrder?.isOpen);
-  const scheduledOpen = manualOpen && withinHours(activeOrder);
-  $("orderStatus").textContent = !manualOpen ? "ඇණවුම් වසා ඇත" : scheduledOpen ? "ඇණවුම් විවෘතයි" : "නියමිත වේලාවෙන් පිටත";
-  $("orderStatus").classList.toggle("closed", !scheduledOpen);
-  $("toggleOrdersButton").textContent = manualOpen ? "ඇණවුම් වසා දමන්න" : "ඇණවුම් විවෘත කරන්න";
+  const scheduleEnabled = Boolean(activeOrder?.isOpen);
+  const windowState = scheduleWindowState(activeOrder);
+  const status = !scheduleEnabled ? "කාලසටහන අක්‍රියයි" : windowState === "open" ? "ඇණවුම් විවෘතයි" : windowState === "waiting" ? "ආරම්භ වීමට නියමිතයි" : windowState === "ended" ? "අද කාලය අවසන්" : "වේලා සැකසුම පරීක්ෂා කරන්න";
+  $("orderStatus").textContent = status;
+  $("orderStatus").classList.toggle("closed", !scheduleEnabled || windowState !== "open");
+  $("toggleOrdersButton").textContent = scheduleEnabled ? "කාලසටහන අක්‍රිය කරන්න" : "කාලසටහන සක්‍රිය කරන්න";
 }
 async function loadSettings() {
   const ref = doc(db, "settings", "activeOrder");
@@ -83,7 +92,7 @@ async function loadSettings() {
   // Keep the meal/time settings, but close ordering until Management opens it again.
   const today = sriLankaToday();
   if (activeOrder.date !== today) {
-    activeOrder = { ...activeOrder, date: today, isOpen: false };
+    activeOrder = { ...activeOrder, date: today };
     await setDoc(ref, { ...activeOrder, updatedAt: serverTimestamp() });
   }
   activeOrder.openingMinute = toMinutes(activeOrder.openingTime || DEFAULTS.openingTime);
@@ -274,11 +283,18 @@ $("saveSettingsButton").addEventListener("click", async () => {
   if (toMinutes(openingTime) < 0 || toMinutes(closingTime) < 0 || openingTime === closingTime) return alert("විවෘත වන සහ අවසන් වන වේලාවන් නිවැරදිව තෝරන්න. වේලාවන් දෙක සමාන විය නොහැක.");
   if (![1, 2, 3, 5, 10].includes(cancelMinutes)) return alert("අවලංගු කිරීමේ කාලය තෝරන්න.");
   try {
-    activeOrder = { ...activeOrder, date, title, openingTime, closingTime, openingMinute: toMinutes(openingTime), closingMinute: toMinutes(closingTime), cancelMinutes };
+    activeOrder = { ...activeOrder, date, title, openingTime, closingTime, openingMinute: toMinutes(openingTime), closingMinute: toMinutes(closingTime), cancelMinutes, isOpen: true };
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
     updateOrderStatus(); scheduleClosingNotification(); if (selectedDate !== date) listenForOrders(date);
-    message("කෑම, දිනය, විවෘත/අවසන් වේලාව සහ Cancel කාලය Save කළා.");
+    message("කෑම සහ කාලසටහන Save කළා. නියමිත ආරම්භක වේලාවේදී Orders ස්වයංක්‍රීයව විවෘත වේ.");
   } catch (error) { console.error(error); alert("සැකසුම් Save කිරීමට නොහැකි වුණා. " + error.message); }
+});
+$("settingsToggleButton").addEventListener("click", () => {
+  const panel = $("settingsPanel");
+  const willOpen = panel.hidden;
+  panel.hidden = !willOpen;
+  $("settingsToggleButton").setAttribute("aria-expanded", String(willOpen));
+  $("settingsToggleButton").textContent = willOpen ? "✕ Settings වසන්න" : "⚙️ Settings";
 });
 $("toggleOrdersButton").addEventListener("click", async () => {
   if (!activeOrder) return;
@@ -287,7 +303,7 @@ $("toggleOrdersButton").addEventListener("click", async () => {
   try {
     activeOrder = { ...activeOrder, isOpen: next };
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
-    updateOrderStatus(); scheduleClosingNotification(); message(next ? "ඇණවුම් විවෘත කළා. නියමිත වේලාව තුළ පමණක් Orders භාරගනී." : "ඇණවුම් වසා දැමුවා.");
+    updateOrderStatus(); scheduleClosingNotification(); message(next ? "කාලසටහන සක්‍රිය කළා. නියමිත ආරම්භක වේලාවේදී Orders විවෘත වේ." : "කාලසටහන අක්‍රිය කළා. Orders භාරගන්නේ නැහැ.");
   } catch (error) { activeOrder.isOpen = !next; updateOrderStatus(); alert("තත්ත්වය වෙනස් කිරීමට නොහැකි වුණා. " + error.message); }
 });
 $("activeDate").addEventListener("change", e => listenForOrders(e.target.value));
@@ -302,13 +318,13 @@ async function checkSriLankaDateRollover() {
   if (activeOrder.date === today) return;
   dateRolloverBusy = true;
   try {
-    activeOrder = { ...activeOrder, date: today, isOpen: false };
+    activeOrder = { ...activeOrder, date: today };
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
     $("activeDate").value = today;
     listenForOrders(today);
     updateOrderStatus();
     scheduleClosingNotification();
-    message("අලුත් දිනය ආරම්භ වුණා. අද දිනයට ඇණවුම් සැකසුම සූදානම්. ඇණවුම් භාරගැනීමට Open කරන්න.");
+    message("අලුත් දිනය ආරම්භ වුණා. සක්‍රිය කාලසටහන අනුව අද Orders නියමිත වේලාවේදී විවෘත වේ.");
   } catch (error) {
     console.error("Date rollover failed:", error);
   } finally { dateRolloverBusy = false; }

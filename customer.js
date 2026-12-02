@@ -42,7 +42,7 @@ function setOrderState(order) {
   $("statusDot").classList.toggle("closed-dot", !available);
   submitButton.disabled = !available;
   if (!available) {
-    const reason = !order ? "ඇණවුම් ආරම්භ වූ පසු මෙතැනින් යවන්න." : order.date !== today ? "අද දිනයේ ඇණවුම් ආරම්භ කිරීමට Management App එකෙන් අද දිනය Save කර ඇණවුම් විවෘත කරන්න." : !order.isOpen ? "දැනට ඇණවුම් භාරගන්නේ නැහැ." : `අද ඇණවුම් භාරගන්නා වේලාව අවසන්. ${orderWindowText(order)}`;
+    const reason = !order ? "ඇණවුම් ආරම්භ වූ පසු මෙතැනින් යවන්න." : order.date !== today ? "අද දිනයේ ඇණවුම් සැකසුම Management App එකෙන් සකස් කළ යුතුයි." : !order.isOpen ? "දැනට කාලසටහන අක්‍රියයි." : withinHours(order) ? orderWindowText(order) : `ඇණවුම් භාරගන්නා වේලාව නොවේ. ${orderWindowText(order)}`;
     showMessage(reason, "error");
   } else if (["දැනට ඇණවුම්", "ආරම්භ වූ", "වේලාව අවසන්"].some(t => $("formMessage").textContent.includes(t))) {
     showMessage(orderWindowText(order));

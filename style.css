@@ -166,3 +166,40 @@ td:last-child,th:last-child{text-align:right}
 .public-privacy-note{font-family:"Noto Sans Sinhala",sans-serif;color:#758078;font-size:11px;line-height:1.7;margin:14px 0}
 .public-orders-image{display:block;width:100%;height:auto;border:1px solid #dce7df;border-radius:10px;margin:12px 0}
 @media(max-width:560px){.public-orders-card{padding:15px}.public-orders-heading h2{font-size:17px}}
+
+
+/* v1.12 premium dual-theme refresh */
+.customer-page{background:radial-gradient(circle at 12% 4%,#fff0dc 0,transparent 34%),linear-gradient(145deg,#fffaf4 0%,#f4f7ff 55%,#f5f0ff 100%);color:#24233b}
+.customer-wrap{max-width:760px}
+.customer-heading{padding:24px 18px 20px;background:linear-gradient(125deg,#5b3cc4,#8c55d9 58%,#d36b9b);border-radius:26px;color:#fff;box-shadow:0 18px 45px #6542b52b;margin-bottom:18px}
+.customer-heading .eyebrow,.customer-heading .subtitle{color:#eee5ff}
+.customer-heading h1{letter-spacing:-.5px}
+.customer-heading .brand-mark{filter:drop-shadow(0 5px 8px #26134c55)}
+.customer-page .card,.public-orders-card{border:1px solid #e8e0f5;box-shadow:0 12px 35px #50358d12;border-radius:22px}
+.customer-page .order-info{background:linear-gradient(115deg,#fff,#fff8f1)}
+.customer-page .btn-primary{background:linear-gradient(110deg,#6743c7,#9a54d7);box-shadow:0 8px 18px #7043c72b}
+.customer-page .btn-soft{background:#f0eaff;color:#5938a8}
+.customer-page input:focus{border-color:#8755d5;box-shadow:0 0 0 3px #8755d51a}
+.customer-page .public-orders-card{background:linear-gradient(145deg,#fff,#fbf8ff)}
+.customer-page .live-pill{background:#e9f8f0;color:#18754b}
+.customer-page .public-order-totals>div{background:linear-gradient(135deg,#f2edff,#fff4ec)}
+.customer-page .public-order-totals strong{color:#633fb6}
+.customer-page .public-order-row{background:#f7f4fc;border:1px solid #eee8f7}
+.customer-page .public-order-qty{color:#7048c5}
+.admin-page{background:radial-gradient(circle at 90% 0%,#3b285c 0,transparent 34%),linear-gradient(145deg,#11151e,#20202e 58%,#171b24);color:#f8f5ff}
+.admin-page .card,.admin-page .stat-card{background:linear-gradient(145deg,#242438,#1c202d);border:1px solid #3b3855;box-shadow:0 14px 36px #08091255}
+.admin-page .btn-primary{background:linear-gradient(110deg,#7750d5,#a15bd5)}
+.admin-page .btn-warning{background:linear-gradient(110deg,#ffbd65,#ff8b57);color:#321d20}
+.admin-page .btn-soft{background:#34304b;color:#e7dcff}
+.admin-page input:focus,.admin-page select:focus{border-color:#a77aff;box-shadow:0 0 0 3px #a77aff22}
+.admin-page .stat-green strong{color:#68e0a4}
+.settings-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.settings-topbar h2{font-family:'Noto Sans Sinhala',sans-serif;font-size:18px;margin:0 0 5px}
+.settings-topbar .eyebrow{color:#c3a6ff;font-size:10px;letter-spacing:2px;margin:0 0 5px}
+.btn-settings{background:linear-gradient(120deg,#493b70,#34304b);color:#f1eaff;border:1px solid #67538e;min-width:116px}
+#settingsPanel{margin-top:22px;padding-top:18px;border-top:1px solid #46405e}
+#settingsPanel[hidden]{display:none}
+.admin-page .status-pill{background:#273d35;color:#9af0c0}
+.admin-page .status-pill.closed{background:#492c39;color:#ffc2d1}
+.admin-page .notification-setup{background:#1a1e2c;border-color:#45405e}
+@media(max-width:560px){.customer-heading{border-radius:22px;padding:22px 14px}.settings-topbar{align-items:center}.btn-settings{min-width:105px}}

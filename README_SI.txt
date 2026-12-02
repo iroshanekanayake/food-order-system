@@ -83,4 +83,14 @@ V1.10 Customer Live Order Board:
 - Customer පැත්තෙන් Edit/Delete පහසුකම් නැත.
 
 
-Version 1.11: Customer App එකේ Order Image සහ සියලු Order List Image Download/Share බොත්තම් ඉවත් කර ඇත. Customerලාට ලැයිස්තුව සහ තමන්ගේ Order විස්තර තිරයේ පමණක් බැලිය හැක. Image Download පහසුකම Management App එකේ පමණක් පවතී.
+Version 1.12: Customer App එකේ Order Image සහ සියලු Order List Image Download/Share බොත්තම් ඉවත් කර ඇත. Customerලාට ලැයිස්තුව සහ තමන්ගේ Order විස්තර තිරයේ පමණක් බැලිය හැක. Image Download පහසුකම Management App එකේ පමණක් පවතී.
+
+
+VERSION 1.12 නව විශේෂාංග
+- Management Settings Save කළ පසු දෛනික කාලසටහන සක්‍රිය වේ.
+- Opening Time පැමිණි විට Customer App සහ Management App දෙකේම ඇණවුම් ස්වයංක්‍රීයව විවෘත වේ.
+- Closing Time පැමිණි විට ඇණවුම් ස්වයංක්‍රීයව නවතී.
+- කාලසටහන සක්‍රියව තිබේ නම් අලුත් ශ්‍රී ලංකා දිනයේද එම වේලා සැකසුම ක්‍රියාත්මක වේ.
+- Management Dashboard එකේ Settings පැනලය ⚙️ Settings බොත්තමෙන් පෙන්වන්න/සඟවන්න පුළුවන්.
+- Customer සහ Management App දෙකටම නව Premium Theme එකක් එක්කර ඇත.
+සටහන: ස්වයංක්‍රීය විවෘත/වසා දැමීම Firebase හි සුරකින කාලසටහන අනුව Apps වල වේලා පරීක්ෂාවෙන් සිදුවේ. නිශ්චිත වේලාවට වෙනම push notification යැවීම සඳහා app/browser එක පසුබිමේ ධාවනය වීම හෝ server-side scheduler එකක් අවශ්‍ය වේ.
