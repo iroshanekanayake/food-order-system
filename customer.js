@@ -26,11 +26,22 @@ function withinHours(order) {
   if (start < 0 || end < 0 || start === end) return false;
   const now = sriLankaMinutesNow(); return start < end ? now >= start && now < end : now >= start || now < end;
 }
+function publicBoardDate(order) {
+  const today = sriLankaToday();
+  const opening = toMinutes(order?.openingTime || "07:00");
+  // Keep yesterday's completed list visible after midnight until today's opening time.
+  return opening >= 0 && sriLankaMinutesNow() < opening ? previousSriLankaDate(today) : today;
+}
+function previousSriLankaDate(value) {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day - 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,"0")}-${String(date.getUTCDate()).padStart(2,"0")}`;
+}
 function canOrderNow() { return Boolean(activeOrder?.isOpen) && activeOrder?.date === sriLankaToday() && withinHours(activeOrder); }
 function orderWindowText(order) { return `ඇණවුම් කළ හැක්කේ ${order.openingTime || "07:00"} සිට ${order.closingTime || "10:00"} දක්වා පමණයි.`; }
 function setOrderState(order) {
   activeOrder = order;
-  listenForPublicOrders(order?.date || sriLankaToday());
+  listenForPublicOrders(publicBoardDate(order || {}));
   const available = canOrderNow();
   $("orderTitle").textContent = order?.title || (order ? "කෑම ඇණවුම්" : "ඇණවුම් තවම ආරම්භ කර නැත");
   const today = sriLankaToday();
@@ -96,7 +107,7 @@ function listenForPublicOrders(date) {
   if (!db || !date || publicOrdersDate === date) return;
   publicOrdersDate = date;
   if (unsubscribePublicOrders) unsubscribePublicOrders();
-  $("publicOrdersDate").textContent = `දිනය: ${formatDate(date)}`;
+  $("publicOrdersDate").textContent = `දිනය: ${formatDate(date)}${date !== sriLankaToday() ? " · අද ඇණවුම් ආරම්භ වන තුරු ඊයේ ලැයිස්තුව" : ""}`;
   $("publicOrdersLoading").hidden = false;
   unsubscribePublicOrders = onSnapshot(query(collection(db, "orders"), where("orderDate", "==", date)), snapshot => {
     const rows = snapshot.docs.map(item => item.data());

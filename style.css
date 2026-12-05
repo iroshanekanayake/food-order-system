@@ -203,3 +203,29 @@ td:last-child,th:last-child{text-align:right}
 .admin-page .status-pill.closed{background:#492c39;color:#ffc2d1}
 .admin-page .notification-setup{background:#1a1e2c;border-color:#45405e}
 @media(max-width:560px){.customer-heading{border-radius:22px;padding:22px 14px}.settings-topbar{align-items:center}.btn-settings{min-width:105px}}
+
+
+/* v1.13: bold dashboard controls and compact admin-only bottom navigation */
+.admin-page{padding-bottom:112px;background:radial-gradient(circle at 12% 0%,#3d285f 0,transparent 32%),linear-gradient(155deg,#10141d 0%,#1b1b2b 58%,#101820 100%)}
+.admin-page .settings-card,.admin-page .orders-card,.admin-page .stat-card{border-radius:24px}
+.admin-page .btn{border-radius:16px;min-height:46px;padding:12px 18px;box-shadow:0 7px 18px #05050b30}
+.admin-page .btn-primary{background:linear-gradient(120deg,#7b4be0,#aa5bd4);color:#fff}
+.admin-page .btn-warning{background:linear-gradient(120deg,#ff8b45,#ffbd58);color:#351d16}
+.admin-page .btn-soft{background:linear-gradient(120deg,#34304c,#40375c);color:#f1eaff;border:1px solid #5c5079}
+.admin-page .btn-settings{min-height:48px;border-radius:16px}
+.admin-page .settings-topbar{padding-bottom:3px}
+.admin-page .stat-card{background:linear-gradient(135deg,#2c2448,#202638);border-color:#554477}
+.admin-page .stat-green{background:linear-gradient(135deg,#173e37,#202b39);border-color:#28685a}
+.admin-bottom-nav{position:fixed;z-index:50;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92%,520px);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:9px;background:#11131deF;border:1px solid #51466c;border-radius:28px;box-shadow:0 16px 45px #0009;backdrop-filter:blur(16px)}
+.admin-bottom-nav button{border:0;background:transparent;color:#aaa5ba;border-radius:22px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;cursor:pointer}
+.admin-bottom-nav button span{font-size:24px;line-height:1.1}
+.admin-bottom-nav button small{font-size:11px;font-weight:700}
+.admin-bottom-nav button.active{background:linear-gradient(130deg,#ff7139,#ff9c45);color:#fff;box-shadow:0 7px 18px #ff713944}
+.admin-page .admin-footer{padding-bottom:22px}
+.customer-page .btn{border-radius:17px;min-height:50px;font-weight:800;box-shadow:0 8px 20px #6944c51c}
+.customer-page .quantity-option span{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:linear-gradient(140deg,#f1eaff,#fff1e9);border:1px solid #e5daf7;color:#6240b4;font-weight:800}
+.customer-page .quantity-option input{position:absolute;opacity:0}
+.customer-page .quantity-option input:checked+span{background:linear-gradient(130deg,#6945c6,#a65bd5);color:#fff;border-color:transparent;box-shadow:0 7px 16px #6945c644}
+.customer-page .public-order-row{border-radius:16px;padding:14px 15px}
+.customer-page .order-info{border-radius:22px}
+@media(max-width:560px){.admin-page{padding-bottom:108px}.admin-bottom-nav{width:calc(100% - 28px)}.admin-bottom-nav button{min-height:62px}.admin-page .action-row .btn{flex:1}.customer-page .quantity-options{gap:12px}}

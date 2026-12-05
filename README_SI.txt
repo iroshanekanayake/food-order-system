@@ -94,3 +94,6 @@ VERSION 1.12 නව විශේෂාංග
 - Management Dashboard එකේ Settings පැනලය ⚙️ Settings බොත්තමෙන් පෙන්වන්න/සඟවන්න පුළුවන්.
 - Customer සහ Management App දෙකටම නව Premium Theme එකක් එක්කර ඇත.
 සටහන: ස්වයංක්‍රීය විවෘත/වසා දැමීම Firebase හි සුරකින කාලසටහන අනුව Apps වල වේලා පරීක්ෂාවෙන් සිදුවේ. නිශ්චිත වේලාවට වෙනම push notification යැවීම සඳහා app/browser එක පසුබිමේ ධාවනය වීම හෝ server-side scheduler එකක් අවශ්‍ය වේ.
+
+
+Version 1.13: Customer App එකේ දින මාරුවීමෙන් පසු අද විවෘත වන වේලාව පැමිණෙන තුරු පෙර දිනයේ LIVE Order List එක පෙන්වයි. අද ආරම්භක වේලාවෙන් පසු අද දිනයේ ලැයිස්තුවට මාරු වේ. Management App එකට Home / Orders / Settings පහළ Navigation Bar එකක් එක් කර ඇත. Customer App එකට Navigation Bar එකක් එක් කර නැත.

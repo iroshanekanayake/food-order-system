@@ -331,6 +331,24 @@ async function checkSriLankaDateRollover() {
 }
 setInterval(() => { updateOrderStatus(); checkSriLankaDateRollover(); }, 10000);
 
+
+// Compact bottom navigation inspired by the supplied dashboard reference.
+document.querySelectorAll("[data-admin-nav]").forEach(button => button.addEventListener("click", () => {
+  document.querySelectorAll("[data-admin-nav]").forEach(item => item.classList.toggle("active", item === button));
+  const destination = button.dataset.adminNav;
+  if (destination === "settings") {
+    const panel = $("settingsPanel");
+    if (panel.hidden) { panel.hidden = false; $("settingsToggleButton").setAttribute("aria-expanded", "true"); $("settingsToggleButton").textContent = "✕ Settings වසන්න"; }
+    $("settings-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("settingsPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (destination === "orders") {
+    $("orders-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("ordersBody").closest(".orders-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}));
+
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) message("firebase-config.js තුළ Firebase Configuration එක පරීක්ෂා කරන්න.", true);
 else { try { const app = initializeApp(firebaseConfig); db = getFirestore(app); refreshAll().then(() => handleNotificationDownloadRequest()); prepareClosingNotifications(); } catch (error) { console.error(error); message("Firebase වෙත සම්බන්ධ වීමට නොහැකි වුණා: " + error.message, true); } }
 window.addEventListener("beforeunload", () => ordersUnsubscribe?.());
