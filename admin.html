@@ -29,7 +29,7 @@
 
     <div id="dashboard">
       <section class="card settings-card">
-        <div class="settings-topbar"><div><p class="eyebrow">CONTROL CENTER</p><h2>අද ඇණවුම් පාලනය</h2><p class="muted small">කාලසටහන සහ දෛනික සැකසුම්</p></div><div class="settings-top-actions"><span class="status-pill" id="orderStatus">ඇණවුම් වසා ඇත</span><button class="btn btn-settings" id="settingsToggleButton" type="button" aria-expanded="false">⚙️ Settings</button></div></div>
+        <div class="settings-topbar"><div><p class="eyebrow">CONTROL CENTER</p><h2>අද ඇණවුම් පාලනය</h2><p class="muted small">කාලසටහන සහ දෛනික සැකසුම්</p></div><div class="settings-top-actions"><span class="status-pill" id="orderStatus">ඇණවුම් වසා ඇත</span></div></div>
         <div id="settingsPanel" hidden>
         <div class="section-heading">
           <div>
@@ -43,6 +43,9 @@
           <div><label for="openingTime">විවෘත වන වේලාව</label><input id="openingTime" type="time" value="07:00"></div>
           <div><label for="closingTime">ඇණවුම් අවසන් වන වේලාව</label><input id="closingTime" type="time" value="10:00"></div>
           <div><label for="cancelMinutes">Order එක අවලංගු කිරීමට ලැබෙන කාලය (මිනිත්තු)</label><select id="cancelMinutes"><option value="1">මිනිත්තු 1</option><option value="2" selected>මිනිත්තු 2</option><option value="3">මිනිත්තු 3</option><option value="5">මිනිත්තු 5</option><option value="10">මිනිත්තු 10</option></select></div>
+          <div class="settings-feature"><label class="switch-label"><input id="eggOptionEnabled" type="checkbox"><span>🥚 බිත්තර කෑම තේරීම සක්‍රිය කරන්න</span></label><small class="muted">කෑම උයන කෙනාට හැකි දිනවල පමණක් මෙය ON කරන්න. ඇණවුම් අවසන් වූ විට Customer පැත්තේ විකල්පය ස්වයංක්‍රීයව නොපෙන්වයි.</small></div>
+          <div><label for="normalPrice">සාමාන්‍ය කෑම එකක මිල (රු.)</label><input id="normalPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="උදා: 350"></div>
+          <div><label for="eggPrice">බිත්තර කෑම එකක මිල (රු.)</label><input id="eggPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="උදා: 400"></div>
         </div>
         <p class="muted small">Save කළ පසු ආරම්භක වේලාවට Orders ස්වයංක්‍රීයව විවෘත වී අවසන් වේලාවට වසා දමයි. කාලසටහන අක්‍රිය කළහොත් Orders භාරගන්නේ නැහැ.</p>
         <div class="action-row">
@@ -79,14 +82,14 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>නම</th><th>දුරකථන අංකය</th><th>ප්‍රමාණය</th><th class="no-print">ක්‍රියා</th></tr></thead>
-            <tbody id="ordersBody"><tr><td colspan="5" class="empty-cell">ඇණවුම් තවම නැත.</td></tr></tbody>
+            <thead><tr><th>#</th><th>නම</th><th>දුරකථන අංකය</th><th>වර්ගය</th><th>ප්‍රමාණය</th><th>මුදල (රු.)</th><th class="no-print">ක්‍රියා</th></tr></thead>
+            <tbody id="ordersBody"><tr><td colspan="7" class="empty-cell">ඇණවුම් තවම නැත.</td></tr></tbody>
           </table>
         </div>
         <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.13</footer>
+    <footer class="admin-footer">Food Order System · Version 1.14</footer>
     <nav class="admin-bottom-nav" aria-label="ප්‍රධාන මෙනුව">
       <button type="button" class="active" data-admin-nav="home"><span>⌂</span><small>Home</small></button>
       <button type="button" data-admin-nav="orders"><span>▤</span><small>Orders</small></button>

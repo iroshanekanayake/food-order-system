@@ -13,7 +13,7 @@ let notificationRegistration = null;
 let closingNotificationTimer = null;
 let notificationWasHandled = false;
 const NOTIFICATION_PREF_KEY = "foodOrderClosingNotificationEnabled";
-const DEFAULTS = { openingTime: "07:00", closingTime: "10:00", cancelMinutes: 2 };
+const DEFAULTS = { openingTime: "07:00", closingTime: "10:00", cancelMinutes: 2, eggOptionEnabled: false, normalPrice: 0, eggPrice: 0 };
 
 function message(text, error = false) {
   // Success status banners were removed to keep the dashboard compact.
@@ -53,9 +53,9 @@ function renderOrders() {
   const search = $("searchInput").value.trim().toLocaleLowerCase("si-LK");
   const filtered = orders.filter(order => `${order.name || ""} ${order.phone || ""}`.toLocaleLowerCase("si-LK").includes(search));
   $("ordersBody").innerHTML = filtered.length ? filtered.map((order, index) => `
-    <tr><td>${index + 1}</td><td>${escapeHtml(order.name)}</td><td>${escapeHtml(order.phone || "—")}</td><td>${Number(order.quantity)}</td>
+    <tr><td>${index + 1}</td><td>${escapeHtml(order.name)}</td><td>${escapeHtml(order.phone || "—")}</td><td>${order.mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය"}</td><td>${Number(order.quantity)}</td><td>${Number(order.totalPrice || 0).toLocaleString("en-LK")}</td>
     <td class="no-print"><button class="btn row-delete" type="button" data-delete="${escapeHtml(order.id)}">මකන්න</button></td></tr>`).join("")
-    : `<tr><td colspan="5" class="empty-cell">ඇණවුම් හමු නොවීය.</td></tr>`;
+    : `<tr><td colspan="7" class="empty-cell">ඇණවුම් හමු නොවීය.</td></tr>`;
   $("ordersBody").querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => removeOrder(button.dataset.delete)));
   updateStats();
 }
@@ -74,6 +74,11 @@ function scheduleWindowState(settings) {
 }
 function updateOrderStatus() {
   const scheduleEnabled = Boolean(activeOrder?.isOpen);
+  if (activeOrder?.eggOptionEnabled && scheduleWindowState(activeOrder) === "ended" && db) {
+    activeOrder = { ...activeOrder, eggOptionEnabled: false };
+    setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() }).catch(error => console.warn("Could not auto-disable egg option", error));
+    const eggToggle = $("eggOptionEnabled"); if (eggToggle) eggToggle.checked = false;
+  }
   const windowState = scheduleWindowState(activeOrder);
   const status = !scheduleEnabled ? "කාලසටහන අක්‍රියයි" : windowState === "open" ? "ඇණවුම් විවෘතයි" : windowState === "waiting" ? "ආරම්භ වීමට නියමිතයි" : windowState === "ended" ? "අද කාලය අවසන්" : "වේලා සැකසුම පරීක්ෂා කරන්න";
   $("orderStatus").textContent = status;
@@ -92,7 +97,17 @@ async function loadSettings() {
   // Keep the meal/time settings, but close ordering until Management opens it again.
   const today = sriLankaToday();
   if (activeOrder.date !== today) {
-    activeOrder = { ...activeOrder, date: today };
+    activeOrder = { ...activeOrder, date: today, eggOptionEnabled: false };
+    await setDoc(ref, { ...activeOrder, updatedAt: serverTimestamp() });
+  } else {
+    const migrated = { ...activeOrder, ...Object.fromEntries(Object.entries(DEFAULTS).filter(([key]) => activeOrder[key] === undefined)) };
+    if (Object.keys(migrated).some(key => activeOrder[key] !== migrated[key])) {
+      activeOrder = migrated;
+      await setDoc(ref, { ...activeOrder, updatedAt: serverTimestamp() });
+    }
+  }
+  if (activeOrder.eggOptionEnabled && scheduleWindowState(activeOrder) === "ended") {
+    activeOrder = { ...activeOrder, eggOptionEnabled: false };
     await setDoc(ref, { ...activeOrder, updatedAt: serverTimestamp() });
   }
   activeOrder.openingMinute = toMinutes(activeOrder.openingTime || DEFAULTS.openingTime);
@@ -102,6 +117,9 @@ async function loadSettings() {
   $("openingTime").value = activeOrder.openingTime || DEFAULTS.openingTime;
   $("closingTime").value = activeOrder.closingTime || DEFAULTS.closingTime;
   $("cancelMinutes").value = String(activeOrder.cancelMinutes || DEFAULTS.cancelMinutes);
+  $("eggOptionEnabled").checked = Boolean(activeOrder.eggOptionEnabled);
+  $("normalPrice").value = Number(activeOrder.normalPrice || 0) || "";
+  $("eggPrice").value = Number(activeOrder.eggPrice || 0) || "";
   updateOrderStatus();
   scheduleClosingNotification();
 }
@@ -137,7 +155,7 @@ async function downloadOrderImage() {
   ctx.fillStyle = "#25352c"; ctx.font = "700 31px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(mealTitle, pad, 300);
   ctx.fillStyle = "#e2eee6"; ctx.fillRect(pad, 350, width - pad * 2, 68);
   ctx.fillStyle = "#24543a"; ctx.font = "700 24px 'Noto Sans Sinhala', sans-serif";
-  ctx.fillText("අංකය", pad + 15, 394); ctx.fillText("නම", pad + 125, 394); ctx.fillText("දුරකථන අංකය", 660, 394); ctx.fillText("ප්‍රමාණය", 930, 394);
+  ctx.fillText("අංකය", pad + 15, 394); ctx.fillText("නම", pad + 125, 394); ctx.fillText("දුරකථන අංකය", 660, 394); ctx.fillText("වර්ගය", 820, 394); ctx.fillText("ප්‍රමාණය", 930, 394);
   rows.forEach((order, index) => {
     const y = 418 + index * rowHeight;
     ctx.fillStyle = index % 2 ? "#ffffff" : "#edf3ef"; ctx.fillRect(pad, y, width - pad * 2, rowHeight);
@@ -145,6 +163,7 @@ async function downloadOrderImage() {
     ctx.fillText(String(index + 1), pad + 20, y + 48);
     ctx.font = "600 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(String(order.name || "").slice(0, 24), pad + 125, y + 48);
     ctx.font = "500 23px Inter, sans-serif"; ctx.fillText(String(order.phone || "—"), 660, y + 48);
+    ctx.font = "600 20px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(order.mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය", 820, y + 48);
     ctx.font = "700 26px Inter, sans-serif"; ctx.fillText(String(order.quantity || 0), 955, y + 48);
   });
   const totalMeals = rows.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
@@ -279,29 +298,27 @@ $("saveSettingsButton").addEventListener("click", async () => {
   const date = $("activeDate").value, title = $("activeTitle").value.trim();
   const openingTime = $("openingTime").value, closingTime = $("closingTime").value;
   const cancelMinutes = Number($("cancelMinutes").value);
+  const eggOptionEnabled = $("eggOptionEnabled").checked;
+  const normalPrice = Number($("normalPrice").value || 0);
+  const eggPrice = Number($("eggPrice").value || 0);
+  if (!Number.isFinite(normalPrice) || normalPrice < 0 || !Number.isFinite(eggPrice) || eggPrice < 0) return alert("කෑම මිල නිවැරදිව ඇතුළත් කරන්න.");
+  if (eggOptionEnabled && eggPrice <= 0) return alert("බිත්තර කෑම විකල්පය ON කිරීමට පෙර බිත්තර කෑම මිල ඇතුළත් කරන්න.");
   if (!date || title.length < 2) return alert("ඇණවුම් දිනය සහ කෑම විස්තරය ඇතුළත් කරන්න.");
   if (toMinutes(openingTime) < 0 || toMinutes(closingTime) < 0 || openingTime === closingTime) return alert("විවෘත වන සහ අවසන් වන වේලාවන් නිවැරදිව තෝරන්න. වේලාවන් දෙක සමාන විය නොහැක.");
   if (![1, 2, 3, 5, 10].includes(cancelMinutes)) return alert("අවලංගු කිරීමේ කාලය තෝරන්න.");
   try {
-    activeOrder = { ...activeOrder, date, title, openingTime, closingTime, openingMinute: toMinutes(openingTime), closingMinute: toMinutes(closingTime), cancelMinutes, isOpen: true };
+    activeOrder = { ...activeOrder, date, title, openingTime, closingTime, openingMinute: toMinutes(openingTime), closingMinute: toMinutes(closingTime), cancelMinutes, eggOptionEnabled, normalPrice, eggPrice, isOpen: true };
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
     updateOrderStatus(); scheduleClosingNotification(); if (selectedDate !== date) listenForOrders(date);
     message("කෑම සහ කාලසටහන Save කළා. නියමිත ආරම්භක වේලාවේදී Orders ස්වයංක්‍රීයව විවෘත වේ.");
   } catch (error) { console.error(error); alert("සැකසුම් Save කිරීමට නොහැකි වුණා. " + error.message); }
-});
-$("settingsToggleButton").addEventListener("click", () => {
-  const panel = $("settingsPanel");
-  const willOpen = panel.hidden;
-  panel.hidden = !willOpen;
-  $("settingsToggleButton").setAttribute("aria-expanded", String(willOpen));
-  $("settingsToggleButton").textContent = willOpen ? "✕ Settings වසන්න" : "⚙️ Settings";
 });
 $("toggleOrdersButton").addEventListener("click", async () => {
   if (!activeOrder) return;
   const next = !activeOrder.isOpen;
   if (next && (!activeOrder.date || !activeOrder.title)) return alert("පළමුව දිනය සහ කෑම විස්තරය Save කරන්න.");
   try {
-    activeOrder = { ...activeOrder, isOpen: next };
+    activeOrder = { ...activeOrder, isOpen: next, ...(next ? {} : { eggOptionEnabled: false }) };
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
     updateOrderStatus(); scheduleClosingNotification(); message(next ? "කාලසටහන සක්‍රිය කළා. නියමිත ආරම්භක වේලාවේදී Orders විවෘත වේ." : "කාලසටහන අක්‍රිය කළා. Orders භාරගන්නේ නැහැ.");
   } catch (error) { activeOrder.isOpen = !next; updateOrderStatus(); alert("තත්ත්වය වෙනස් කිරීමට නොහැකි වුණා. " + error.message); }
@@ -318,7 +335,7 @@ async function checkSriLankaDateRollover() {
   if (activeOrder.date === today) return;
   dateRolloverBusy = true;
   try {
-    activeOrder = { ...activeOrder, date: today };
+    activeOrder = { ...activeOrder, date: today, eggOptionEnabled: false };
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
     $("activeDate").value = today;
     listenForOrders(today);
@@ -338,13 +355,13 @@ document.querySelectorAll("[data-admin-nav]").forEach(button => button.addEventL
   const destination = button.dataset.adminNav;
   if (destination === "settings") {
     const panel = $("settingsPanel");
-    if (panel.hidden) { panel.hidden = false; $("settingsToggleButton").setAttribute("aria-expanded", "true"); $("settingsToggleButton").textContent = "✕ Settings වසන්න"; }
-    $("settings-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    $("settingsPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) panel.scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (destination === "orders") {
-    $("orders-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("settingsPanel").hidden = true;
     $("ordersBody").closest(".orders-card").scrollIntoView({ behavior: "smooth", block: "start" });
   } else {
+    $("settingsPanel").hidden = true;
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }));

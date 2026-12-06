@@ -37,6 +37,23 @@ function previousSriLankaDate(value) {
   const date = new Date(Date.UTC(year, month - 1, day - 1));
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,"0")}-${String(date.getUTCDate()).padStart(2,"0")}`;
 }
+
+function selectedMealType() { return new FormData(form).get("mealType") || "normal"; }
+function priceForMeal(type) { return Number(type === "egg" ? activeOrder?.eggPrice : activeOrder?.normalPrice) || 0; }
+function updateMealPricePreview() {
+  const type = selectedMealType(), qty = Number(new FormData(form).get("quantity") || 1), price = priceForMeal(type);
+  $("mealTotalPreview").textContent = price > 0 ? `මුළු මුදල: රු. ${(price * qty).toLocaleString("en-LK")}` : "මෙම කෑම වර්ගයේ මිල තවම සකසා නැත.";
+}
+function renderMealOptions() {
+  const enabled = Boolean(activeOrder?.eggOptionEnabled) && canOrderNow();
+  $("mealTypeField").hidden = !enabled;
+  $("eggMealOption").hidden = !enabled;
+  const normalPrice = priceForMeal("normal"), eggPrice = priceForMeal("egg");
+  $("normalPriceLabel").textContent = normalPrice > 0 ? `රු. ${normalPrice.toLocaleString("en-LK")} / එකක්` : "මිල තවම සකසා නැත";
+  $("eggPriceLabel").textContent = eggPrice > 0 ? `රු. ${eggPrice.toLocaleString("en-LK")} / එකක්` : "මිල තවම සකසා නැත";
+  if (!enabled) form.querySelector('input[name="mealType"][value="normal"]').checked = true;
+  updateMealPricePreview();
+}
 function canOrderNow() { return Boolean(activeOrder?.isOpen) && activeOrder?.date === sriLankaToday() && withinHours(activeOrder); }
 function orderWindowText(order) { return `ඇණවුම් කළ හැක්කේ ${order.openingTime || "07:00"} සිට ${order.closingTime || "10:00"} දක්වා පමණයි.`; }
 function setOrderState(order) {
@@ -52,6 +69,7 @@ function setOrderState(order) {
   $("customerStatus").classList.toggle("closed", !available);
   $("statusDot").classList.toggle("closed-dot", !available);
   submitButton.disabled = !available;
+  renderMealOptions();
   if (!available) {
     const reason = !order ? "ඇණවුම් ආරම්භ වූ පසු මෙතැනින් යවන්න." : order.date !== today ? "අද දිනයේ ඇණවුම් සැකසුම Management App එකෙන් සකස් කළ යුතුයි." : !order.isOpen ? "දැනට කාලසටහන අක්‍රියයි." : withinHours(order) ? orderWindowText(order) : `ඇණවුම් භාරගන්නා වේලාව නොවේ. ${orderWindowText(order)}`;
     showMessage(reason, "error");
@@ -67,8 +85,9 @@ async function renderPublicOrders(rows, date) {
     const row = document.createElement("div"); row.className = "public-order-row";
     const number = document.createElement("span"); number.className = "public-order-number"; number.textContent = String(index + 1);
     const name = document.createElement("span"); name.className = "public-order-name"; name.textContent = order.name || "නම සඳහන් නැත";
+    const type = document.createElement("span"); type.className = "public-order-type"; type.textContent = order.mealType === "egg" ? "🥚 බිත්තර" : "සාමාන්‍ය";
     const qty = document.createElement("strong"); qty.className = "public-order-qty"; qty.textContent = `${Number(order.quantity || 0)}ක්`;
-    row.append(number, name, qty); list.append(row);
+    row.append(number, name, type, qty); list.append(row);
   });
   const totalMeals = sorted.reduce((sum, order) => sum + Number(order.quantity || 0), 0);
   $("publicOrderCount").textContent = String(sorted.length);
@@ -84,12 +103,13 @@ async function renderPublicOrders(rows, date) {
   ctx.fillStyle = "#fff"; ctx.font = "800 43px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("අද ලැබුණු කෑම ඇණවුම්", 55, 132);
   ctx.font = "500 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(`දිනය: ${formatDate(date)}`, 55, 190);
   ctx.fillStyle = "#e2eee6"; ctx.fillRect(55, 260, 890, 62);
-  ctx.fillStyle = "#24543a"; ctx.font = "700 24px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("අංකය", 78, 300); ctx.fillText("නම", 190, 300); ctx.fillText("කෑම ප්‍රමාණය", 770, 300);
+  ctx.fillStyle = "#24543a"; ctx.font = "700 24px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("අංකය", 78, 300); ctx.fillText("නම", 190, 300); ctx.fillText("වර්ගය", 670, 300); ctx.fillText("කෑම ප්‍රමාණය", 790, 300);
   sorted.forEach((order, index) => {
     const y = 322 + index * rowHeight;
     ctx.fillStyle = index % 2 ? "#fff" : "#edf3ef"; ctx.fillRect(55, y, 890, rowHeight);
     ctx.fillStyle = "#202923"; ctx.font = "600 25px Inter, sans-serif"; ctx.fillText(String(index + 1), 82, y + 48);
     ctx.font = "600 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(String(order.name || "").slice(0, 30), 190, y + 48);
+    ctx.font = "600 20px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(order.mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය", 670, y + 48);
     ctx.font = "700 26px 'Noto Sans Sinhala', sans-serif"; ctx.textAlign = "right"; ctx.fillText(`${Number(order.quantity || 0)}ක්`, 910, y + 48); ctx.textAlign = "left";
   });
   const footerY = 322 + sorted.length * rowHeight + 55;
@@ -127,7 +147,7 @@ function hideConfirmation() { $("confirmPanel").hidden = true; pendingOrder = nu
 async function makeCustomerOrderImage(order) {
   if (document.fonts?.ready) await document.fonts.ready;
   const canvas = document.createElement("canvas");
-  canvas.width = 900; canvas.height = 760;
+  canvas.width = 900; canvas.height = 960;
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#f5f7f5"; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#123b2b"; ctx.fillRect(0, 0, canvas.width, 230);
@@ -135,14 +155,14 @@ async function makeCustomerOrderImage(order) {
   ctx.fillStyle = "#fff"; ctx.font = "800 43px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("ඔබගේ කෑම ඇණවුම", 55, 135);
   ctx.font = "500 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(`දිනය: ${formatDate(order.orderDate)}`, 55, 185);
   ctx.fillStyle = "#25352c"; ctx.font = "700 31px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(String(order.title || "අද දවසේ කෑම").slice(0, 28), 55, 305);
-  const rows = [["නම", order.name], ["දුරකථන අංකය", order.phone], ["කෑම ප්‍රමාණය", String(order.quantity)]];
+  const rows = [["නම", order.name], ["දුරකථන අංකය", order.phone], ["කෑම වර්ගය", order.mealType === "egg" ? "බිත්තර කෑම" : "සාමාන්‍ය කෑම"], ["කෑම ප්‍රමාණය", String(order.quantity)], ["මුළු මුදල", order.totalPrice > 0 ? `රු. ${Number(order.totalPrice).toLocaleString("en-LK")}` : "මිල සකසා නැත"]];
   rows.forEach(([label, value], i) => {
-    const y = 355 + i * 105;
+    const y = 340 + i * 100;
     ctx.fillStyle = i % 2 ? "#fff" : "#eaf1ec"; ctx.fillRect(55, y, 790, 88);
     ctx.fillStyle = "#24543a"; ctx.font = "700 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(label, 80, y + 54);
     ctx.fillStyle = "#202923"; ctx.font = "600 28px 'Noto Sans Sinhala', sans-serif"; ctx.textAlign = "right"; ctx.fillText(String(value), 810, y + 54); ctx.textAlign = "left";
   });
-  ctx.fillStyle = "#123b2b"; ctx.font = "700 26px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("ඔබගේ ඇණවුම අපට ලැබී ඇත. ස්තූතියි!", 55, 710);
+  ctx.fillStyle = "#123b2b"; ctx.font = "700 26px 'Noto Sans Sinhala', sans-serif"; ctx.fillText("ඔබගේ ඇණවුම අපට ලැබී ඇත. ස්තූතියි!", 55, 910);
   return await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 }
 async function showCustomerOrder(order) {
@@ -165,6 +185,7 @@ async function confirmOrder() {
     const ref = doc(db, "orders", order.id);
     await setDoc(ref, {
       name: order.name, normalizedName: order.normalizedName, phone: order.phone, quantity: order.quantity,
+      mealType: order.mealType, unitPrice: order.unitPrice, totalPrice: order.totalPrice,
       orderDate: activeOrder.date, createdAt: serverTimestamp()
     });
     showMessage("ඔබගේ ඇණවුම සාර්ථකව ලැබුණා! ස්තූතියි.");
@@ -192,16 +213,20 @@ if (!configIsReady()) {
       const name = $("customerName").value.trim().replace(/\s+/g, " ");
       const phone = $("customerPhone").value.replace(/\D/g, "");
       const quantity = Number(new FormData(form).get("quantity"));
+      const mealType = activeOrder.eggOptionEnabled && canOrderNow() ? selectedMealType() : "normal";
+      const unitPrice = priceForMeal(mealType);
+      const totalPrice = unitPrice * quantity;
       if (name.length < 2) return showMessage("කරුණාකර නිවැරදි නමක් ඇතුළත් කරන්න.", "error");
       if (!/^07[0-9]{8}$/.test(phone)) return showMessage("කරුණාකර 07XXXXXXXX ආකාරයට නිවැරදි දුරකථන අංකයක් ඇතුළත් කරන්න.", "error");
       if (![1,2,3,4].includes(quantity)) return showMessage("කෑම ප්‍රමාණය තෝරන්න.", "error");
       const normalizedName = name.toLocaleLowerCase("si-LK");
       const id = await sha256(`${activeOrder.date}|${normalizedName}|${phone}`);
-      pendingOrder = { id, name, normalizedName, phone, quantity };
-      $("previewDetails").textContent = `නම: ${name} | දුරකථන අංකය: ${phone} | කෑම ප්‍රමාණය: ${quantity}`;
+      pendingOrder = { id, name, normalizedName, phone, quantity, mealType, unitPrice, totalPrice };
+      $("previewDetails").textContent = `නම: ${name} | දුරකථන අංකය: ${phone} | වර්ගය: ${mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය"} | ප්‍රමාණය: ${quantity} | මුළු මුදල: ${unitPrice > 0 ? `රු. ${totalPrice.toLocaleString("en-LK")}` : "මිල සකසා නැත"}`;
       $("confirmPanel").hidden = false; $("confirmPanel").scrollIntoView({ behavior: "smooth", block: "center" });
       showMessage("තහවුරු කිරීමට පෙර ඇණවුම පරීක්ෂා කරන්න.");
     });
+    form.querySelectorAll('input[name="mealType"], input[name="quantity"]').forEach(input => input.addEventListener("change", updateMealPricePreview));
     $("confirmOrderButton").addEventListener("click", confirmOrder);
     $("editOrderButton").addEventListener("click", () => { hideConfirmation(); showMessage("ඔබගේ තොරතුරු නැවත පරීක්ෂා කර Submit කරන්න."); });
     setInterval(() => { if (activeOrder) setOrderState(activeOrder); }, 10000);

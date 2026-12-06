@@ -97,3 +97,13 @@ VERSION 1.12 නව විශේෂාංග
 
 
 Version 1.13: Customer App එකේ දින මාරුවීමෙන් පසු අද විවෘත වන වේලාව පැමිණෙන තුරු පෙර දිනයේ LIVE Order List එක පෙන්වයි. අද ආරම්භක වේලාවෙන් පසු අද දිනයේ ලැයිස්තුවට මාරු වේ. Management App එකට Home / Orders / Settings පහළ Navigation Bar එකක් එක් කර ඇත. Customer App එකට Navigation Bar එකක් එක් කර නැත.
+
+
+VERSION 1.14 UPDATE
+- Admin top Settings button removed; Settings is opened from the bottom navigation only.
+- Admin navigation active color changed to match the purple theme; blue tap/focus glow removed.
+- Optional egg-meal choice can be enabled from Admin Settings when available. It is hidden from customers when disabled or outside the order window, and automatically resets after the closing time/new day.
+- Normal and egg meal unit prices are configurable in Admin Settings. Customer sees unit price and calculated total before confirming.
+- Orders store meal type, unit price and total price; Admin list and customer live board show the meal type.
+- IMPORTANT: Deploy the included firestore.rules to Firebase Rules before using v1.14. The new order fields and settings fields are validated by these rules.
+- Existing historical orders remain in Firestore. Old order records without mealType/price display as normal with zero/unspecified price.

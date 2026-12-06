@@ -229,3 +229,26 @@ td:last-child,th:last-child{text-align:right}
 .customer-page .public-order-row{border-radius:16px;padding:14px 15px}
 .customer-page .order-info{border-radius:22px}
 @media(max-width:560px){.admin-page{padding-bottom:108px}.admin-bottom-nav{width:calc(100% - 28px)}.admin-bottom-nav button{min-height:62px}.admin-page .action-row .btn{flex:1}.customer-page .quantity-options{gap:12px}}
+
+/* v1.14: meal choice, pricing controls, purple navigation and clean touch feedback */
+.admin-page .admin-bottom-nav button.active{background:linear-gradient(130deg,#7653c8,#9b72df);color:#fff;box-shadow:0 7px 18px #7653c855}
+.admin-page .admin-bottom-nav button:focus,.admin-page .admin-bottom-nav button:focus-visible,
+.admin-page button:focus,.admin-page button:focus-visible,
+.customer-page button:focus,.customer-page button:focus-visible{outline:none;box-shadow:none}
+.admin-page button,.customer-page button{-webkit-tap-highlight-color:transparent}
+.admin-page .admin-bottom-nav button.active:focus{box-shadow:0 7px 18px #7653c855}
+.settings-feature{grid-column:1/-1;padding:14px;border:1px solid #51466c;border-radius:15px;background:#191b29}
+.switch-label{display:flex;align-items:center;gap:10px;font-weight:700;color:#f2edff}
+.switch-label input{width:22px;height:22px;accent-color:#9470db}
+.settings-feature small{display:block;margin:8px 0 0;line-height:1.65}
+.meal-type-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.meal-type-option input{position:absolute;opacity:0;pointer-events:none}
+.meal-type-option span{display:flex;min-height:72px;flex-direction:column;justify-content:center;gap:5px;padding:12px 14px;border:1px solid #e2d8f4;border-radius:16px;background:linear-gradient(135deg,#f2edff,#fff5ef);color:#45346e;cursor:pointer}
+.meal-type-option strong{font-family:'Noto Sans Sinhala',sans-serif;font-size:14px}
+.meal-type-option small{font-family:'Noto Sans Sinhala',sans-serif;color:#776b8d;font-size:12px}
+.meal-type-option input:checked+span{border-color:#805bd0;background:linear-gradient(135deg,#7250c6,#a36bd4);color:#fff;box-shadow:0 7px 16px #6945c633}
+.meal-type-option input:checked+span small{color:#f2eaff}
+.meal-total-preview{font-family:'Noto Sans Sinhala',sans-serif;font-weight:800;color:#6240b4;margin:12px 0 0}
+.public-order-row{grid-template-columns:30px minmax(0,1fr) auto auto!important}
+.public-order-type{font-family:'Noto Sans Sinhala',sans-serif;font-size:11px;color:#7654b8;white-space:nowrap}
+@media(max-width:420px){.meal-type-options{grid-template-columns:1fr}.public-order-row{grid-template-columns:24px minmax(0,1fr) auto!important}.public-order-type{grid-column:2;grid-row:2}.public-order-qty{grid-column:3;grid-row:1/3}}

@@ -46,6 +46,14 @@
         <label for="customerPhone">දුරකථන අංකය</label>
         <input id="customerPhone" name="customerPhone" type="tel" inputmode="numeric" maxlength="10"
                autocomplete="tel" pattern="07[0-9]{8}" placeholder="07XXXXXXXX" required>
+        <fieldset id="mealTypeField" hidden>
+          <legend>කෑම වර්ගය තෝරන්න</legend>
+          <div class="meal-type-options">
+            <label class="meal-type-option"><input type="radio" name="mealType" value="normal" checked><span><strong>සාමාන්‍ය කෑම</strong><small id="normalPriceLabel">මිල පරීක්ෂා කරමින්...</small></span></label>
+            <label class="meal-type-option" id="eggMealOption" hidden><input type="radio" name="mealType" value="egg"><span><strong>🥚 බිත්තර කෑම</strong><small id="eggPriceLabel">මිල පරීක්ෂා කරමින්...</small></span></label>
+          </div>
+          <p class="meal-total-preview" id="mealTotalPreview"></p>
+        </fieldset>
         <fieldset>
           <legend>කෑම ප්‍රමාණය</legend>
           <div class="quantity-options">
