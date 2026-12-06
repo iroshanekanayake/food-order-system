@@ -107,3 +107,12 @@ VERSION 1.14 UPDATE
 - Orders store meal type, unit price and total price; Admin list and customer live board show the meal type.
 - IMPORTANT: Deploy the included firestore.rules to Firebase Rules before using v1.14. The new order fields and settings fields are validated by these rules.
 - Existing historical orders remain in Firestore. Old order records without mealType/price display as normal with zero/unspecified price.
+
+
+VERSION 1.15 THEME UPDATE
+- Both Customer and Management apps use a deep forest-green / charcoal neumorphic theme inspired by the supplied LIFE-BUDDY screenshot.
+- Raised glossy mint-green primary buttons and dark teal outlined secondary buttons.
+- Management bottom navigation active state uses mint green instead of orange/purple.
+- Removed duplicate Settings shortcut from the control-center heading; Settings remains in the bottom navigation.
+- Removed blue touch highlight/focus glow and applied a teal/mint keyboard focus indicator.
+- Updated PWA theme and background colors and Service Worker cache to v1.15.
