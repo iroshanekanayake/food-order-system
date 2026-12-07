@@ -115,7 +115,7 @@ VERSION 1.15 THEME UPDATE
 - Management bottom navigation active state uses mint green instead of orange/purple.
 - Removed duplicate Settings shortcut from the control-center heading; Settings remains in the bottom navigation.
 - Removed blue touch highlight/focus glow and applied a teal/mint keyboard focus indicator.
-- Updated PWA theme and background colors and Service Worker cache to v1.18.
+- Updated PWA theme and background colors and Service Worker cache to v1.19.
 
 
 V1.16 THEME UPDATE
@@ -126,14 +126,17 @@ V1.16 THEME UPDATE
 - Order availability status and opening/closing time notices are larger and use clear green/red emphasis.
 
 
-v1.18 Design update:
+v1.19 Design update:
 - Imported the LIFE-BUDDY reference theme palettes and six wallpaper gradients.
 - Theme, profile accent colour and wallpaper remain synced to Customer and Management apps through Firestore.
 - Updated controls with the light neumorphic appearance and soft cyan edges.
 
 
-v1.18 Design rebuild:
+v1.19 Design rebuild:
 - LIFE-BUDDY reference HTML visual system recreated for Customer and Management apps.
 - Five theme palettes, six preset wallpapers, profile accent colours, neumorphic buttons/cards and wallpaper brightness slider.
 - Wallpaper brightness is stored in Firestore order settings and syncs to Customer App.
-- Old Food Order theme CSS overrides are superseded by the new v1.18 design layer; order and Firebase logic retained.
+- Old Food Order theme CSS overrides are superseded by the new v1.19 design layer; order and Firebase logic retained.
+
+
+v1.19 Firestore Rules Fix: wallpaperBrightness field එකට 50-100 අතර integer අගයක් Save කිරීමට Rules අවසරය එක් කර ඇත. GitHub වෙත ZIP upload කිරීම පමණක් ප්‍රමාණවත් නොවේ; Firebase Console > Firestore Database > Rules වෙත firestore.rules ගොනුවේ සම්පූර්ණ අන්තර්ගතය paste කර Publish කරන්න.
