@@ -17,11 +17,11 @@ service cloud.firestore {
       allow create, update: if
         request.resource.data.keys().hasAll([
           'date', 'title', 'isOpen', 'openingTime', 'closingTime',
-          'openingMinute', 'closingMinute', 'cancelMinutes', 'eggOptionEnabled', 'normalPrice', 'eggPrice', 'updatedAt'
+          'openingMinute', 'closingMinute', 'cancelMinutes', 'eggOptionEnabled', 'normalPrice', 'eggPrice', 'appTheme', 'profileColour', 'appWallpaper', 'updatedAt'
         ])
         && request.resource.data.keys().hasOnly([
           'date', 'title', 'isOpen', 'openingTime', 'closingTime',
-          'openingMinute', 'closingMinute', 'cancelMinutes', 'eggOptionEnabled', 'normalPrice', 'eggPrice', 'updatedAt'
+          'openingMinute', 'closingMinute', 'cancelMinutes', 'eggOptionEnabled', 'normalPrice', 'eggPrice', 'appTheme', 'profileColour', 'appWallpaper', 'updatedAt'
         ])
         && request.resource.data.date is string
         && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
@@ -42,6 +42,10 @@ service cloud.firestore {
         && request.resource.data.eggOptionEnabled is bool
         && request.resource.data.normalPrice is number && request.resource.data.normalPrice >= 0
         && request.resource.data.eggPrice is number && request.resource.data.eggPrice >= 0
+        && request.resource.data.appTheme in ['forest', 'ocean', 'sunset', 'royal', 'night']
+        && request.resource.data.profileColour is string
+        && request.resource.data.profileColour.matches('^#[0-9a-fA-F]{6}$')
+        && request.resource.data.appWallpaper in ['mist', 'sunrise', 'aqua', 'deep', 'rose', 'pastel', 'none']
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }

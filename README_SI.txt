@@ -115,4 +115,25 @@ VERSION 1.15 THEME UPDATE
 - Management bottom navigation active state uses mint green instead of orange/purple.
 - Removed duplicate Settings shortcut from the control-center heading; Settings remains in the bottom navigation.
 - Removed blue touch highlight/focus glow and applied a teal/mint keyboard focus indicator.
-- Updated PWA theme and background colors and Service Worker cache to v1.15.
+- Updated PWA theme and background colors and Service Worker cache to v1.18.
+
+
+V1.16 THEME UPDATE
+- Management Settings now include Forest, Ocean, Sunset, Royal and Night themes.
+- Profile/accent colour and wallpaper selections are stored in Firestore settings/activeOrder.
+- Customer App listens to the same Firestore settings document and applies the selected theme live.
+- Firestore Rules were extended to validate appTheme, profileColour and appWallpaper. Publish the included firestore.rules before using the new theme settings.
+- Order availability status and opening/closing time notices are larger and use clear green/red emphasis.
+
+
+v1.18 Design update:
+- Imported the LIFE-BUDDY reference theme palettes and six wallpaper gradients.
+- Theme, profile accent colour and wallpaper remain synced to Customer and Management apps through Firestore.
+- Updated controls with the light neumorphic appearance and soft cyan edges.
+
+
+v1.18 Design rebuild:
+- LIFE-BUDDY reference HTML visual system recreated for Customer and Management apps.
+- Five theme palettes, six preset wallpapers, profile accent colours, neumorphic buttons/cards and wallpaper brightness slider.
+- Wallpaper brightness is stored in Firestore order settings and syncs to Customer App.
+- Old Food Order theme CSS overrides are superseded by the new v1.18 design layer; order and Firebase logic retained.

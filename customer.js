@@ -56,17 +56,33 @@ function renderMealOptions() {
 }
 function canOrderNow() { return Boolean(activeOrder?.isOpen) && activeOrder?.date === sriLankaToday() && withinHours(activeOrder); }
 function orderWindowText(order) { return `ඇණවුම් කළ හැක්කේ ${order.openingTime || "07:00"} සිට ${order.closingTime || "10:00"} දක්වා පමණයි.`; }
+function applyAppAppearance(settings) {
+  const theme = ["forest", "ocean", "sunset", "royal", "night"].includes(settings?.appTheme) ? settings.appTheme : "forest";
+  const wallpaper = ["mist", "sunrise", "aqua", "deep", "rose", "pastel", "none"].includes(settings?.appWallpaper) ? settings.appWallpaper : "none";
+  document.documentElement.dataset.appTheme = theme;
+  document.documentElement.dataset.appWallpaper = wallpaper;
+  const brightness = Math.min(100, Math.max(50, Number(settings?.wallpaperBrightness ?? 80)));
+  document.documentElement.style.setProperty("--wallpaper-brightness", String(brightness / 100));
+  document.documentElement.style.setProperty("--app-accent", /^#[0-9a-fA-F]{6}$/.test(settings?.profileColour || "") ? settings.profileColour : "#1F5A40");
+}
 function setOrderState(order) {
   activeOrder = order;
+  applyAppAppearance(order || {});
   listenForPublicOrders(publicBoardDate(order || {}));
   const available = canOrderNow();
   $("orderTitle").textContent = order?.title || (order ? "කෑම ඇණවුම්" : "ඇණවුම් තවම ආරම්භ කර නැත");
   const today = sriLankaToday();
   // Always display today's Sri Lankan date, never a stale date left in yesterday's settings.
   $("orderDate").textContent = order ? `ඇණවුම් දිනය: ${formatDate(today)}` : "කරුණාකර පසුව නැවත බලන්න.";
-  $("orderWindowNotice").textContent = order ? orderWindowText(order) : "";
+  const startTime = order?.openingTime || "07:00", endTime = order?.closingTime || "10:00";
+  const nowMinute = sriLankaMinutesNow(), startMinute = toMinutes(startTime), endMinute = toMinutes(endTime);
+  const beforeOpen = startMinute >= 0 && (startMinute < endMinute ? nowMinute < startMinute : nowMinute < startMinute && nowMinute >= endMinute);
+  $("orderWindowNotice").textContent = order ? (available ? `● දැන් ඇණවුම් භාරගනී · අවසන් වේලාව ${endTime}` : beforeOpen ? `● විවෘත වන වේලාව ${startTime}` : `● ඇණවුම් වසා ඇත · ඊළඟ විවෘත වන වේලාව ${startTime}`) : "";
   $("customerStatus").textContent = available ? "ඇණවුම් විවෘතයි" : "ඇණවුම් වසා ඇත";
   $("customerStatus").classList.toggle("closed", !available);
+  $("customerStatus").classList.toggle("is-open", available);
+  $("orderWindowNotice").classList.toggle("notice-closed", !available);
+  $("orderWindowNotice").classList.toggle("notice-open", available);
   $("statusDot").classList.toggle("closed-dot", !available);
   submitButton.disabled = !available;
   renderMealOptions();

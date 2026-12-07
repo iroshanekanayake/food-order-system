@@ -46,6 +46,44 @@
           <div class="settings-feature"><label class="switch-label"><input id="eggOptionEnabled" type="checkbox"><span>🥚 බිත්තර කෑම තේරීම සක්‍රිය කරන්න</span></label><small class="muted">කෑම උයන කෙනාට හැකි දිනවල පමණක් මෙය ON කරන්න. ඇණවුම් අවසන් වූ විට Customer පැත්තේ විකල්පය ස්වයංක්‍රීයව නොපෙන්වයි.</small></div>
           <div><label for="normalPrice">සාමාන්‍ය කෑම එකක මිල (රු.)</label><input id="normalPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="උදා: 350"></div>
           <div><label for="eggPrice">බිත්තර කෑම එකක මිල (රු.)</label><input id="eggPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="උදා: 400"></div>
+          <div class="settings-feature theme-settings-feature">
+            <h3>🎨 App Theme සහ පෙනුම</h3>
+            <p class="muted small">මෙහි වෙනස්කම් Customer App එකටත් ස්වයංක්‍රීයව Sync වේ.</p>
+            <label for="appTheme">Theme එක තෝරන්න</label>
+            <div class="theme-choice-grid" id="themeChoiceGrid">
+              <label class="theme-choice"><input type="radio" name="appTheme" value="forest"><span><i class="theme-dot forest-dot"></i>Forest</span></label>
+              <label class="theme-choice"><input type="radio" name="appTheme" value="ocean"><span><i class="theme-dot ocean-dot"></i>Ocean</span></label>
+              <label class="theme-choice"><input type="radio" name="appTheme" value="sunset"><span><i class="theme-dot sunset-dot"></i>Sunset</span></label>
+              <label class="theme-choice"><input type="radio" name="appTheme" value="royal"><span><i class="theme-dot royal-dot"></i>Royal</span></label>
+              <label class="theme-choice"><input type="radio" name="appTheme" value="night"><span><i class="theme-dot night-dot"></i>Night</span></label>
+            </div>
+            <label for="profileColour">Profile / Accent Colour</label>
+            <div class="profile-colour-options">
+              <label><input type="radio" name="profileColour" value="#1F5A40"><i style="--swatch:#087b5b"></i></label>
+              <label><input type="radio" name="profileColour" value="#B8402A"><i style="--swatch:#d93624"></i></label>
+              <label><input type="radio" name="profileColour" value="#2F6DB5"><i style="--swatch:#087bc0"></i></label>
+              <label><input type="radio" name="profileColour" value="#7A4BB5"><i style="--swatch:#8746bd"></i></label>
+              <label><input type="radio" name="profileColour" value="#9A6A00"><i style="--swatch:#b87908"></i></label>
+              <label><input type="radio" name="profileColour" value="#16787A"><i style="--swatch:#008b8b"></i></label>
+            </div>
+            <label for="appWallpaper">Wallpaper</label>
+            <div class="wallpaper-options">
+              <label><input type="radio" name="appWallpaper" value="mist"><i class="wallpaper-swatch mist"></i></label>
+              <label><input type="radio" name="appWallpaper" value="sunrise"><i class="wallpaper-swatch sunrise"></i></label>
+              <label><input type="radio" name="appWallpaper" value="aqua"><i class="wallpaper-swatch aqua"></i></label>
+              <label><input type="radio" name="appWallpaper" value="deep"><i class="wallpaper-swatch deep"></i></label>
+              <label><input type="radio" name="appWallpaper" value="rose"><i class="wallpaper-swatch rose"></i></label>
+              <label><input type="radio" name="appWallpaper" value="pastel"><i class="wallpaper-swatch pastel"></i></label>
+              <label class="wallpaper-none"><input type="radio" name="appWallpaper" value="none"><span>None</span></label>
+            </div>
+            <label for="wallpaperBrightness">Wallpaper Brightness / Dimming</label>
+            <div class="wallpaper-brightness-row">
+              <span>අඳුරු</span>
+              <input id="wallpaperBrightness" type="range" min="50" max="100" step="1" value="80">
+              <span>දීප්තිමත්</span>
+              <strong id="wallpaperBrightnessValue">80%</strong>
+            </div>
+          </div>
         </div>
         <p class="muted small">Save කළ පසු ආරම්භක වේලාවට Orders ස්වයංක්‍රීයව විවෘත වී අවසන් වේලාවට වසා දමයි. කාලසටහන අක්‍රිය කළහොත් Orders භාරගන්නේ නැහැ.</p>
         <div class="action-row">
@@ -89,7 +127,7 @@
         <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.15</footer>
+    <footer class="admin-footer">Food Order System · Version 1.18</footer>
     <nav class="admin-bottom-nav" aria-label="ප්‍රධාන මෙනුව">
       <button type="button" class="active" data-admin-nav="home"><span>⌂</span><small>Home</small></button>
       <button type="button" data-admin-nav="orders"><span>▤</span><small>Orders</small></button>

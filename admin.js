@@ -13,7 +13,7 @@ let notificationRegistration = null;
 let closingNotificationTimer = null;
 let notificationWasHandled = false;
 const NOTIFICATION_PREF_KEY = "foodOrderClosingNotificationEnabled";
-const DEFAULTS = { openingTime: "07:00", closingTime: "10:00", cancelMinutes: 2, eggOptionEnabled: false, normalPrice: 0, eggPrice: 0 };
+const DEFAULTS = { openingTime: "07:00", closingTime: "10:00", cancelMinutes: 2, eggOptionEnabled: false, normalPrice: 0, eggPrice: 0, appTheme: "forest", profileColour: "#1F5A40", appWallpaper: "none", wallpaperBrightness: 80 };
 
 function message(text, error = false) {
   // Success status banners were removed to keep the dashboard compact.
@@ -44,6 +44,19 @@ function withinHours(settings) {
 function canAcceptOrders() { return Boolean(activeOrder?.isOpen) && withinHours(activeOrder); }
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+function applyAppAppearance(settings) {
+  const theme = ["forest", "ocean", "sunset", "royal", "night"].includes(settings?.appTheme) ? settings.appTheme : "forest";
+  const wallpaper = ["mist", "sunrise", "aqua", "deep", "rose", "pastel", "none"].includes(settings?.appWallpaper) ? settings.appWallpaper : "none";
+  document.documentElement.dataset.appTheme = theme;
+  document.documentElement.dataset.appWallpaper = wallpaper;
+  const brightness = Math.min(100, Math.max(50, Number(settings?.wallpaperBrightness ?? 80)));
+  document.documentElement.style.setProperty("--wallpaper-brightness", `${brightness / 100}`);
+  document.documentElement.style.setProperty("--app-accent", /^#[0-9a-fA-F]{6}$/.test(settings?.profileColour || "") ? settings.profileColour : "#1F5A40");
+}
+function setRadioValue(name, value) {
+  const radio = document.querySelector(`input[name="${name}"][value="${CSS.escape(String(value))}"]`);
+  if (radio) radio.checked = true;
 }
 function updateStats() {
   $("totalPeople").textContent = orders.length;
@@ -83,6 +96,7 @@ function updateOrderStatus() {
   const status = !scheduleEnabled ? "කාලසටහන අක්‍රියයි" : windowState === "open" ? "ඇණවුම් විවෘතයි" : windowState === "waiting" ? "ආරම්භ වීමට නියමිතයි" : windowState === "ended" ? "අද කාලය අවසන්" : "වේලා සැකසුම පරීක්ෂා කරන්න";
   $("orderStatus").textContent = status;
   $("orderStatus").classList.toggle("closed", !scheduleEnabled || windowState !== "open");
+  $("orderStatus").classList.toggle("is-open", scheduleEnabled && windowState === "open");
   $("toggleOrdersButton").textContent = scheduleEnabled ? "කාලසටහන අක්‍රිය කරන්න" : "කාලසටහන සක්‍රිය කරන්න";
 }
 async function loadSettings() {
@@ -120,6 +134,12 @@ async function loadSettings() {
   $("eggOptionEnabled").checked = Boolean(activeOrder.eggOptionEnabled);
   $("normalPrice").value = Number(activeOrder.normalPrice || 0) || "";
   $("eggPrice").value = Number(activeOrder.eggPrice || 0) || "";
+  setRadioValue("appTheme", activeOrder.appTheme || "forest");
+  setRadioValue("profileColour", activeOrder.profileColour || "#1F5A40");
+  setRadioValue("appWallpaper", activeOrder.appWallpaper || "none");
+  $("wallpaperBrightness").value = Number(activeOrder.wallpaperBrightness ?? 80);
+  $("wallpaperBrightnessValue").textContent = `${$("wallpaperBrightness").value}%`;
+  applyAppAppearance(activeOrder);
   updateOrderStatus();
   scheduleClosingNotification();
 }
@@ -301,13 +321,18 @@ $("saveSettingsButton").addEventListener("click", async () => {
   const eggOptionEnabled = $("eggOptionEnabled").checked;
   const normalPrice = Number($("normalPrice").value || 0);
   const eggPrice = Number($("eggPrice").value || 0);
+  const appTheme = document.querySelector('input[name="appTheme"]:checked')?.value || "forest";
+  const profileColour = document.querySelector('input[name="profileColour"]:checked')?.value || "#1F5A40";
+  const appWallpaper = document.querySelector('input[name="appWallpaper"]:checked')?.value || "none";
+  const wallpaperBrightness = Math.min(100, Math.max(50, Number($("wallpaperBrightness").value || 80)));
   if (!Number.isFinite(normalPrice) || normalPrice < 0 || !Number.isFinite(eggPrice) || eggPrice < 0) return alert("කෑම මිල නිවැරදිව ඇතුළත් කරන්න.");
   if (eggOptionEnabled && eggPrice <= 0) return alert("බිත්තර කෑම විකල්පය ON කිරීමට පෙර බිත්තර කෑම මිල ඇතුළත් කරන්න.");
   if (!date || title.length < 2) return alert("ඇණවුම් දිනය සහ කෑම විස්තරය ඇතුළත් කරන්න.");
   if (toMinutes(openingTime) < 0 || toMinutes(closingTime) < 0 || openingTime === closingTime) return alert("විවෘත වන සහ අවසන් වන වේලාවන් නිවැරදිව තෝරන්න. වේලාවන් දෙක සමාන විය නොහැක.");
   if (![1, 2, 3, 5, 10].includes(cancelMinutes)) return alert("අවලංගු කිරීමේ කාලය තෝරන්න.");
   try {
-    activeOrder = { ...activeOrder, date, title, openingTime, closingTime, openingMinute: toMinutes(openingTime), closingMinute: toMinutes(closingTime), cancelMinutes, eggOptionEnabled, normalPrice, eggPrice, isOpen: true };
+    activeOrder = { ...activeOrder, date, title, openingTime, closingTime, openingMinute: toMinutes(openingTime), closingMinute: toMinutes(closingTime), cancelMinutes, eggOptionEnabled, normalPrice, eggPrice, appTheme, profileColour, appWallpaper, wallpaperBrightness, isOpen: true };
+    applyAppAppearance(activeOrder);
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
     updateOrderStatus(); scheduleClosingNotification(); if (selectedDate !== date) listenForOrders(date);
     message("කෑම සහ කාලසටහන Save කළා. නියමිත ආරම්භක වේලාවේදී Orders ස්වයංක්‍රීයව විවෘත වේ.");
@@ -369,3 +394,13 @@ document.querySelectorAll("[data-admin-nav]").forEach(button => button.addEventL
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) message("firebase-config.js තුළ Firebase Configuration එක පරීක්ෂා කරන්න.", true);
 else { try { const app = initializeApp(firebaseConfig); db = getFirestore(app); refreshAll().then(() => handleNotificationDownloadRequest()); prepareClosingNotifications(); } catch (error) { console.error(error); message("Firebase වෙත සම්බන්ධ වීමට නොහැකි වුණා: " + error.message, true); } }
 window.addEventListener("beforeunload", () => ordersUnsubscribe?.());
+
+// LIFE-BUDDY reference: live wallpaper brightness preview
+document.addEventListener("DOMContentLoaded", () => {
+  const range = document.getElementById("wallpaperBrightness");
+  const output = document.getElementById("wallpaperBrightnessValue");
+  if (range && output) range.addEventListener("input", () => {
+    output.textContent = `${range.value}%`;
+    document.documentElement.style.setProperty("--wallpaper-brightness", String(Number(range.value) / 100));
+  });
+});
