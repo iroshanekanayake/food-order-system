@@ -638,3 +638,16 @@ html[data-app-theme="ocean"] .customer-page .public-order-name{color:#12263A!imp
 html[data-app-theme="sunset"] .customer-page .public-order-name{color:#3A1D10!important}
 html[data-app-theme="royal"] .customer-page .public-order-name{color:#231638!important}
 html[data-app-theme="night"] .customer-page .public-order-name{color:#E7F0EA!important}
+
+
+/* v1.21 date selection and admin manual order form */
+.customer-page #customerOrderDate{width:100%;margin:7px 0 2px;padding:13px 14px;border-radius:15px;border:1px solid var(--theme-border,#d8e3db);background:var(--theme-panel,#fff);color:var(--theme-text,#14241b);font:600 16px Inter,"Noto Sans Sinhala",sans-serif}
+.customer-page #customerDateHint{margin:0 0 12px;font-size:12px;line-height:1.6}
+.manual-order-card{margin:18px 0;padding:16px;border:1px solid var(--theme-border,#d8e3db);border-radius:20px;background:var(--theme-panel,#fff);box-shadow:0 8px 22px rgba(0,0,0,.07)}
+.manual-order-card h3{margin:0;font-family:"Noto Sans Sinhala",sans-serif;font-size:17px}
+.manual-order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.manual-order-grid>div{display:grid;gap:6px;min-width:0}
+.manual-order-grid label{font-family:"Noto Sans Sinhala",sans-serif;font-size:13px;font-weight:700}
+.manual-order-grid input,.manual-order-grid select{width:100%;min-width:0;padding:11px;border:1px solid var(--theme-border,#d8e3db);border-radius:12px;background:var(--theme-bg,#f4f8f5);color:var(--theme-text,#14241b)}
+.manual-price-preview{align-self:end;padding:12px;border-radius:12px;background:var(--theme-deep,#eef4ef);color:var(--theme-accent,#1f5a40);font-weight:800;font-size:13px}
+@media(max-width:560px){.manual-order-grid{grid-template-columns:1fr}.manual-order-card>.btn{width:100%}}

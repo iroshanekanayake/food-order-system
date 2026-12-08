@@ -142,7 +142,15 @@ v1.19 Design rebuild:
 v1.19 Firestore Rules Fix: wallpaperBrightness field එකට 50-100 අතර integer අගයක් Save කිරීමට Rules අවසරය එක් කර ඇත. GitHub වෙත ZIP upload කිරීම පමණක් ප්‍රමාණවත් නොවේ; Firebase Console > Firestore Database > Rules වෙත firestore.rules ගොනුවේ සම්පූර්ණ අන්තර්ගතය paste කර Publish කරන්න.
 
 
-v1.20 Contrast Fix:
+v1.21 Contrast Fix:
 - Fixed public customer order-list name, number, meal type and quantity text contrast across Forest, Ocean, Sunset, Royal and Night themes.
 - Removed inherited pale text colour on light themes; enforced readable theme-specific text colours.
-- Service worker cache updated to v1.20. No Firestore Rules changes.
+- Service worker cache updated to v1.21. No Firestore Rules changes.
+
+
+v1.21 Date selection and manual orders:
+- Customer can choose yesterday (previousDate), today, or a future date; public live list follows the selected date.
+- Customer orders are saved under the selected date and duplicate prevention remains date + normalized name + phone.
+- Admin has a Manual Order form to add an order to any date, even outside customer ordering hours.
+- Firestore Rules now require previousDate in activeOrder and allow manualEntry records. Publish the included firestore.rules after uploading.
+- IMPORTANT: This no-login project cannot securely prove that a manualEntry write came only from the Admin page. Anyone able to call Firestore directly may forge manualEntry=true. Use Firebase Authentication / App Check before relying on this for restricted admin-only writes.

@@ -29,8 +29,9 @@ function withinHours(order) {
 function publicBoardDate(order) {
   const today = sriLankaToday();
   const opening = toMinutes(order?.openingTime || "07:00");
-  // Keep yesterday's completed list visible after midnight until today's opening time.
-  return opening >= 0 && sriLankaMinutesNow() < opening ? previousSriLankaDate(today) : today;
+  // Default to yesterday before today's opening; the customer may choose yesterday or any later date.
+  const earliest = order?.date && order.date < today ? order.date : (order?.previousDate || previousSriLankaDate(today));
+  return opening >= 0 && sriLankaMinutesNow() < opening ? earliest : today;
 }
 function previousSriLankaDate(value) {
   const [year, month, day] = value.split("-").map(Number);
@@ -54,7 +55,17 @@ function renderMealOptions() {
   if (!enabled) form.querySelector('input[name="mealType"][value="normal"]').checked = true;
   updateMealPricePreview();
 }
-function canOrderNow() { return Boolean(activeOrder?.isOpen) && activeOrder?.date === sriLankaToday() && withinHours(activeOrder); }
+function canOrderNow() { return Boolean(activeOrder?.isOpen) && withinHours(activeOrder); }
+function selectedOrderDate() { return $("customerOrderDate").value || publicBoardDate(activeOrder || {}); }
+function updateCustomerDateRange() {
+  const input = $("customerOrderDate");
+  const today = sriLankaToday();
+  const minimum = activeOrder?.date && activeOrder.date < today ? activeOrder.date : (activeOrder?.previousDate || previousSriLankaDate(today));
+  input.min = minimum;
+  if (!input.value || input.value < minimum) input.value = publicBoardDate(activeOrder || {});
+  listenForPublicOrders(selectedOrderDate());
+  $("orderDate").textContent = activeOrder ? `ඇණවුම් දිනය: ${formatDate(selectedOrderDate())}` : "කරුණාකර පසුව නැවත බලන්න.";
+}
 function orderWindowText(order) { return `ඇණවුම් කළ හැක්කේ ${order.openingTime || "07:00"} සිට ${order.closingTime || "10:00"} දක්වා පමණයි.`; }
 function applyAppAppearance(settings) {
   const theme = ["forest", "ocean", "sunset", "royal", "night"].includes(settings?.appTheme) ? settings.appTheme : "forest";
@@ -68,12 +79,11 @@ function applyAppAppearance(settings) {
 function setOrderState(order) {
   activeOrder = order;
   applyAppAppearance(order || {});
-  listenForPublicOrders(publicBoardDate(order || {}));
+  updateCustomerDateRange();
   const available = canOrderNow();
   $("orderTitle").textContent = order?.title || (order ? "කෑම ඇණවුම්" : "ඇණවුම් තවම ආරම්භ කර නැත");
   const today = sriLankaToday();
-  // Always display today's Sri Lankan date, never a stale date left in yesterday's settings.
-  $("orderDate").textContent = order ? `ඇණවුම් දිනය: ${formatDate(today)}` : "කරුණාකර පසුව නැවත බලන්න.";
+  $("orderDate").textContent = order ? `ඇණවුම් දිනය: ${formatDate(selectedOrderDate())}` : "කරුණාකර පසුව නැවත බලන්න.";
   const startTime = order?.openingTime || "07:00", endTime = order?.closingTime || "10:00";
   const nowMinute = sriLankaMinutesNow(), startMinute = toMinutes(startTime), endMinute = toMinutes(endTime);
   const beforeOpen = startMinute >= 0 && (startMinute < endMinute ? nowMinute < startMinute : nowMinute < startMinute && nowMinute >= endMinute);
@@ -202,10 +212,10 @@ async function confirmOrder() {
     await setDoc(ref, {
       name: order.name, normalizedName: order.normalizedName, phone: order.phone, quantity: order.quantity,
       mealType: order.mealType, unitPrice: order.unitPrice, totalPrice: order.totalPrice,
-      orderDate: activeOrder.date, createdAt: serverTimestamp()
+      orderDate: order.orderDate, createdAt: serverTimestamp()
     });
     showMessage("ඔබගේ ඇණවුම සාර්ථකව ලැබුණා! ස්තූතියි.");
-    await showCustomerOrder({ ...order, orderDate: activeOrder.date, title: activeOrder.title });
+    await showCustomerOrder({ ...order, title: activeOrder.title });
   } catch (error) {
     console.error(error);
     if (error.code === "permission-denied" || error.code === "already-exists") showMessage("මෙම නම සහ දුරකථන අංකයෙන් අද ඇණවුමක් දැනටමත් ලැබී තිබෙනවා. දෙවැනි ඇණවුමක් යැවිය නොහැක.", "error");
@@ -223,6 +233,12 @@ if (!configIsReady()) {
     unsubscribeOrder = onSnapshot(doc(db, "settings", "activeOrder"), snapshot => setOrderState(snapshot.exists() ? snapshot.data() : null), error => {
       console.error(error); showMessage("ඇණවුම් තොරතුරු ලබාගැනීමට නොහැකි වුණා. Internet පරීක්ෂා කරන්න.", "error"); submitButton.disabled = true;
     });
+    $("customerOrderDate").addEventListener("change", () => {
+      hideConfirmation();
+      listenForPublicOrders(selectedOrderDate());
+      $("orderDate").textContent = `ඇණවුම් දිනය: ${formatDate(selectedOrderDate())}`;
+      showMessage(`තෝරාගත් දිනය: ${formatDate(selectedOrderDate())}`);
+    });
     form.addEventListener("submit", async event => {
       event.preventDefault();
       if (!canOrderNow()) { showMessage("දැනට ඇණවුම් භාරගන්නේ නැහැ. " + (activeOrder ? orderWindowText(activeOrder) : ""), "error"); return; }
@@ -236,9 +252,13 @@ if (!configIsReady()) {
       if (!/^07[0-9]{8}$/.test(phone)) return showMessage("කරුණාකර 07XXXXXXXX ආකාරයට නිවැරදි දුරකථන අංකයක් ඇතුළත් කරන්න.", "error");
       if (![1,2,3,4].includes(quantity)) return showMessage("කෑම ප්‍රමාණය තෝරන්න.", "error");
       const normalizedName = name.toLocaleLowerCase("si-LK");
-      const id = await sha256(`${activeOrder.date}|${normalizedName}|${phone}`);
-      pendingOrder = { id, name, normalizedName, phone, quantity, mealType, unitPrice, totalPrice };
-      $("previewDetails").textContent = `නම: ${name} | දුරකථන අංකය: ${phone} | වර්ගය: ${mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය"} | ප්‍රමාණය: ${quantity} | මුළු මුදල: ${unitPrice > 0 ? `රු. ${totalPrice.toLocaleString("en-LK")}` : "මිල සකසා නැත"}`;
+      const orderDate = selectedOrderDate();
+      const today = sriLankaToday();
+  const minimum = activeOrder?.date && activeOrder.date < today ? activeOrder.date : (activeOrder?.previousDate || previousSriLankaDate(today));
+      if (orderDate < minimum) return showMessage("ඊයේ දිනයට පෙර දිනයක් තෝරාගත නොහැක.", "error");
+      const id = await sha256(`${orderDate}|${normalizedName}|${phone}`);
+      pendingOrder = { id, name, normalizedName, phone, quantity, mealType, unitPrice, totalPrice, orderDate };
+      $("previewDetails").textContent = `දිනය: ${formatDate(orderDate)} | නම: ${name} | දුරකථන අංකය: ${phone} | වර්ගය: ${mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය"} | ප්‍රමාණය: ${quantity} | මුළු මුදල: ${unitPrice > 0 ? `රු. ${totalPrice.toLocaleString("en-LK")}` : "මිල සකසා නැත"}`;
       $("confirmPanel").hidden = false; $("confirmPanel").scrollIntoView({ behavior: "smooth", block: "center" });
       showMessage("තහවුරු කිරීමට පෙර ඇණවුම පරීක්ෂා කරන්න.");
     });

@@ -19,6 +19,11 @@ function message(text, error = false) {
   // Success status banners were removed to keep the dashboard compact.
   if (error) alert(text);
 }
+function previousSriLankaDate(value) {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day - 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,"0")}-${String(date.getUTCDate()).padStart(2,"0")}`;
+}
 function sriLankaToday() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const value = Object.fromEntries(parts.map(part => [part.type, part.value]));
@@ -104,17 +109,17 @@ async function loadSettings() {
   const snapshot = await getDoc(ref);
   if (snapshot.exists()) activeOrder = { ...DEFAULTS, ...snapshot.data() };
   else {
-    activeOrder = { date: sriLankaToday(), title: "දවල් කෑම ඇණවුම්", isOpen: false, ...DEFAULTS };
+    activeOrder = { date: sriLankaToday(), previousDate: previousSriLankaDate(sriLankaToday()), title: "දවල් කෑම ඇණවුම්", isOpen: false, ...DEFAULTS };
     await setDoc(ref, { ...activeOrder, updatedAt: serverTimestamp() });
   }
   // A new Sri Lankan calendar day starts a fresh order session.
   // Keep the meal/time settings, but close ordering until Management opens it again.
   const today = sriLankaToday();
   if (activeOrder.date !== today) {
-    activeOrder = { ...activeOrder, date: today, eggOptionEnabled: false };
+    activeOrder = { ...activeOrder, previousDate: previousSriLankaDate(today), date: today, eggOptionEnabled: false };
     await setDoc(ref, { ...activeOrder, updatedAt: serverTimestamp() });
   } else {
-    const migrated = { ...activeOrder, ...Object.fromEntries(Object.entries(DEFAULTS).filter(([key]) => activeOrder[key] === undefined)) };
+    const migrated = { ...activeOrder, previousDate: activeOrder.previousDate || previousSriLankaDate(today), ...Object.fromEntries(Object.entries(DEFAULTS).filter(([key]) => activeOrder[key] === undefined)) };
     if (Object.keys(migrated).some(key => activeOrder[key] !== migrated[key])) {
       activeOrder = migrated;
       await setDoc(ref, { ...activeOrder, updatedAt: serverTimestamp() });
@@ -127,6 +132,7 @@ async function loadSettings() {
   activeOrder.openingMinute = toMinutes(activeOrder.openingTime || DEFAULTS.openingTime);
   activeOrder.closingMinute = toMinutes(activeOrder.closingTime || DEFAULTS.closingTime);
   $("activeDate").value = activeOrder.date || sriLankaToday();
+  $("manualOrderDate").value = selectedDate || activeOrder.date || sriLankaToday();
   $("activeTitle").value = activeOrder.title || "";
   $("openingTime").value = activeOrder.openingTime || DEFAULTS.openingTime;
   $("closingTime").value = activeOrder.closingTime || DEFAULTS.closingTime;
@@ -141,6 +147,7 @@ async function loadSettings() {
   $("wallpaperBrightnessValue").textContent = `${$("wallpaperBrightness").value}%`;
   applyAppAppearance(activeOrder);
   updateOrderStatus();
+  updateManualPricePreview();
   scheduleClosingNotification();
 }
 function listenForOrders(date) {
@@ -154,6 +161,42 @@ function listenForOrders(date) {
     if (new URLSearchParams(location.search).get("downloadOrders") === "1") handleNotificationDownloadRequest();
   }, error => { console.error(error); $("listMessage").textContent = "ඇණවුම් ලබාගැනීමට නොහැකි වුණා: " + error.message; });
 }
+async function createManualOrder() {
+  const date = $("manualOrderDate").value;
+  const name = $("manualCustomerName").value.trim().replace(/\s+/g, " ");
+  const phone = $("manualCustomerPhone").value.replace(/\D/g, "");
+  const mealType = $("manualMealType").value;
+  const quantity = Number($("manualQuantity").value);
+  if (!date) return alert("ඇණවුම් දිනය තෝරන්න.");
+  if (name.length < 2) return alert("Customer නම නිවැරදිව ඇතුළත් කරන්න.");
+  if (!/^07[0-9]{8}$/.test(phone)) return alert("දුරකථන අංකය 07XXXXXXXX ආකාරයට ඇතුළත් කරන්න.");
+  if (![1,2,3,4].includes(quantity)) return alert("කෑම ප්‍රමාණය තෝරන්න.");
+  if (mealType === "egg" && !activeOrder?.eggOptionEnabled) return alert("බිත්තර කෑම විකල්පය Settings තුළ සක්‍රිය කර නැහැ.");
+  const unitPrice = Number(mealType === "egg" ? activeOrder?.eggPrice : activeOrder?.normalPrice) || 0;
+  const totalPrice = unitPrice * quantity;
+  const normalizedName = name.toLocaleLowerCase("si-LK");
+  const id = await sha256(`${date}|${normalizedName}|${phone}`);
+  try {
+    await setDoc(doc(db, "orders", id), { name, normalizedName, phone, quantity, mealType, unitPrice, totalPrice, orderDate: date, manualEntry: true, createdAt: serverTimestamp() });
+    $("manualCustomerName").value = ""; $("manualCustomerPhone").value = "";
+    if (selectedDate !== date) { $("activeDate").value = date; listenForOrders(date); }
+    alert(`Manual Order එක ${date} දිනට සාර්ථකව ඇතුළත් කළා.`);
+  } catch (error) {
+    console.error(error);
+    if (error.code === "permission-denied" || error.code === "already-exists") alert("මෙම දිනයේ එකම නම සහ දුරකථන අංකයෙන් Order එකක් තිබෙනවා, නැතහොත් Firebase Rules Publish කර නැහැ. " + error.message);
+    else alert("Manual Order එක Save කිරීමට නොහැකි වුණා. " + error.message);
+  }
+}
+function updateManualPricePreview() {
+  const type = $("manualMealType").value, qty = Number($("manualQuantity").value || 1);
+  const price = Number(type === "egg" ? activeOrder?.eggPrice : activeOrder?.normalPrice) || 0;
+  $("manualPricePreview").textContent = `එකක මිල: රු. ${price.toLocaleString("en-LK")} · මුළු මුදල: රු. ${(price * qty).toLocaleString("en-LK")}`;
+}
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 async function refreshAll() {
   try { await loadSettings(); listenForOrders($("activeDate").value || sriLankaToday()); message("Admin පාලක පිටුව සූදානම්."); }
   catch (error) { console.error(error); message("Dashboard දත්ත ලබාගැනීමට නොහැකි වුණා. Firebase Rules සහ Configuration පරීක්ෂා කරන්න. " + error.message, true); }
@@ -334,7 +377,7 @@ $("saveSettingsButton").addEventListener("click", async () => {
     activeOrder = { ...activeOrder, date, title, openingTime, closingTime, openingMinute: toMinutes(openingTime), closingMinute: toMinutes(closingTime), cancelMinutes, eggOptionEnabled, normalPrice, eggPrice, appTheme, profileColour, appWallpaper, wallpaperBrightness, isOpen: true };
     applyAppAppearance(activeOrder);
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
-    updateOrderStatus(); scheduleClosingNotification(); if (selectedDate !== date) listenForOrders(date);
+    updateOrderStatus(); updateManualPricePreview(); scheduleClosingNotification(); if (selectedDate !== date) listenForOrders(date);
     message("කෑම සහ කාලසටහන Save කළා. නියමිත ආරම්භක වේලාවේදී Orders ස්වයංක්‍රීයව විවෘත වේ.");
   } catch (error) { console.error(error); alert("සැකසුම් Save කිරීමට නොහැකි වුණා. " + error.message); }
 });
@@ -352,6 +395,9 @@ $("activeDate").addEventListener("change", e => listenForOrders(e.target.value))
 $("searchInput").addEventListener("input", renderOrders);
 $("refreshButton").addEventListener("click", () => listenForOrders($("activeDate").value || sriLankaToday()));
 $("imageButton").addEventListener("click", downloadOrderImage);
+$("addManualOrderButton").addEventListener("click", createManualOrder);
+$("manualMealType").addEventListener("change", updateManualPricePreview);
+$("manualQuantity").addEventListener("change", updateManualPricePreview);
 $("enableNotificationButton").addEventListener("click", enableClosingNotifications);
 $("copyLinkButton").addEventListener("click", copyCustomerLink);
 async function checkSriLankaDateRollover() {
@@ -360,7 +406,7 @@ async function checkSriLankaDateRollover() {
   if (activeOrder.date === today) return;
   dateRolloverBusy = true;
   try {
-    activeOrder = { ...activeOrder, date: today, eggOptionEnabled: false };
+    activeOrder = { ...activeOrder, previousDate: previousSriLankaDate(today), date: today, eggOptionEnabled: false };
     await setDoc(doc(db, "settings", "activeOrder"), { ...activeOrder, updatedAt: serverTimestamp() });
     $("activeDate").value = today;
     listenForOrders(today);

@@ -30,7 +30,7 @@
     <section class="order-info card" aria-live="polite">
       <span class="status-dot" id="statusDot"></span>
       <div class="order-info-copy">
-        <p class="muted-label">හෙට දවසේ කෑම</p>
+        <p class="muted-label">අද දවසේ කෑම</p>
         <h2 id="orderTitle">ඇණවුම් තොරතුරු ලබාගනිමින්...</h2>
         <p class="muted" id="orderDate"></p>
         <p class="order-window-notice" id="orderWindowNotice"></p>
@@ -40,9 +40,12 @@
 
     <section class="form-card card">
       <form id="orderForm">
+        <label for="customerOrderDate">කෑම අවශ්‍ය දිනය තෝරන්න</label>
+        <input id="customerOrderDate" name="customerOrderDate" type="date" required>
+        <p class="muted small" id="customerDateHint">ඊයේ දිනයේ සිට ඉදිරි දිනයක් තෝරාගත හැකියි.</p>
         <label for="customerName">ඔබගේ නම ඇතුළත් කරන්න</label>
         <input id="customerName" name="customerName" type="text" maxlength="60"
-               autocomplete="name" placeholder="ඔබගේ නම" required>
+               autocomplete="name" placeholder="ඔබගේ සම්පූර්ණ නම" required>
         <label for="customerPhone">දුරකථන අංකය</label>
         <input id="customerPhone" name="customerPhone" type="tel" inputmode="numeric" maxlength="10"
                autocomplete="tel" pattern="07[0-9]{8}" placeholder="07XXXXXXXX" required>
@@ -83,7 +86,7 @@
       </section>
       <section class="public-orders-card" aria-live="polite">
         <div class="public-orders-heading">
-          <div><p class="muted-label">LIVE ORDER BOARD</p><h2>අද ඇණවුම් ලැයිස්තුව</h2><p class="muted" id="publicOrdersDate"></p></div>
+          <div><p class="muted-label">LIVE ORDER BOARD</p><h2>තෝරාගත් දිනයේ ඇණවුම් ලැයිස්තුව</h2><p class="muted" id="publicOrdersDate"></p></div>
           <span class="live-pill">● LIVE</span>
         </div>
         <div class="public-order-totals">

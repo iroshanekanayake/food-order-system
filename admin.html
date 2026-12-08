@@ -114,6 +114,19 @@
             <button class="btn btn-soft" id="imageButton" type="button">🖼️ Image / WhatsApp</button>
           </div>
         </div>
+        <section class="manual-order-card">
+          <div class="section-heading"><div><h3>➕ Admin Manual Order</h3><p class="muted small">Customer කෙනෙකු දුරකථනයෙන් ඉල්ලූ ඇණවුමක් ඕනෑම දිනයකට ඇතුළත් කරන්න.</p></div></div>
+          <div class="manual-order-grid">
+            <div><label for="manualOrderDate">ඇණවුම් දිනය</label><input id="manualOrderDate" type="date" required></div>
+            <div><label for="manualCustomerName">Customer නම</label><input id="manualCustomerName" type="text" maxlength="60" placeholder="සම්පූර්ණ නම"></div>
+            <div><label for="manualCustomerPhone">දුරකථන අංකය</label><input id="manualCustomerPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="07XXXXXXXX"></div>
+            <div><label for="manualMealType">කෑම වර්ගය</label><select id="manualMealType"><option value="normal">සාමාන්‍ය කෑම</option><option value="egg">බිත්තර කෑම</option></select></div>
+            <div><label for="manualQuantity">කෑම ප්‍රමාණය</label><select id="manualQuantity"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+            <div class="manual-price-preview" id="manualPricePreview">මුළු මුදල: රු. 0</div>
+          </div>
+          <button class="btn btn-primary" id="addManualOrderButton" type="button">Manual Order එක Save කරන්න</button>
+          <p class="muted small">එම දිනයේ එකම නම සහ දුරකථන අංකයෙන් Order එකක් තිබේ නම් නැවත ඇතුළත් නොවේ.</p>
+        </section>
         <div class="search-row">
           <input id="searchInput" type="search" placeholder="නම අනුව සොයන්න...">
           <button class="btn btn-soft" id="refreshButton" type="button">Refresh</button>
@@ -127,7 +140,7 @@
         <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.20</footer>
+    <footer class="admin-footer">Food Order System · Version 1.21</footer>
     <nav class="admin-bottom-nav" aria-label="ප්‍රධාන මෙනුව">
       <button type="button" class="active" data-admin-nav="home"><span>⌂</span><small>Home</small></button>
       <button type="button" data-admin-nav="orders"><span>▤</span><small>Orders</small></button>
