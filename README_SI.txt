@@ -140,3 +140,9 @@ v1.19 Design rebuild:
 
 
 v1.19 Firestore Rules Fix: wallpaperBrightness field එකට 50-100 අතර integer අගයක් Save කිරීමට Rules අවසරය එක් කර ඇත. GitHub වෙත ZIP upload කිරීම පමණක් ප්‍රමාණවත් නොවේ; Firebase Console > Firestore Database > Rules වෙත firestore.rules ගොනුවේ සම්පූර්ණ අන්තර්ගතය paste කර Publish කරන්න.
+
+
+v1.20 Contrast Fix:
+- Fixed public customer order-list name, number, meal type and quantity text contrast across Forest, Ocean, Sunset, Royal and Night themes.
+- Removed inherited pale text colour on light themes; enforced readable theme-specific text colours.
+- Service worker cache updated to v1.20. No Firestore Rules changes.

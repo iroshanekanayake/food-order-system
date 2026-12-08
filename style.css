@@ -599,3 +599,42 @@ body.customer-page:after,body.admin-page:after{
 .wallpaper-brightness-row strong{min-width:42px;color:var(--lb-primary);text-align:right}
 @media(max-width:420px){.theme-choice-grid{grid-template-columns:1fr 1fr}.wallpaper-options i{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){.customer-page button,.admin-page button{transition:none!important}}
+
+
+/* v1.20 contrast correction: public order list text must remain readable on light themes */
+html[data-app-theme] .customer-page .public-order-row,
+html[data-app-theme] .customer-page .public-order-row *{
+  text-shadow:none!important;
+}
+html[data-app-theme] .customer-page .public-order-name{
+  color:var(--lb-ink)!important;
+  opacity:1!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  line-height:1.45!important;
+}
+html[data-app-theme] .customer-page .public-order-number{
+  color:var(--lb-muted)!important;
+  opacity:1!important;
+  font-weight:600!important;
+}
+html[data-app-theme] .customer-page .public-order-type{
+  color:var(--lb-primary)!important;
+  opacity:1!important;
+  font-weight:650!important;
+}
+html[data-app-theme] .customer-page .public-order-qty{
+  color:var(--lb-primary)!important;
+  opacity:1!important;
+  font-weight:800!important;
+}
+html[data-app-theme="forest"] .customer-page .public-order-name,
+html[data-app-theme="ocean"] .customer-page .public-order-name,
+html[data-app-theme="sunset"] .customer-page .public-order-name,
+html[data-app-theme="royal"] .customer-page .public-order-name{
+  color:#17251F!important;
+}
+html[data-app-theme="ocean"] .customer-page .public-order-name{color:#12263A!important}
+html[data-app-theme="sunset"] .customer-page .public-order-name{color:#3A1D10!important}
+html[data-app-theme="royal"] .customer-page .public-order-name{color:#231638!important}
+html[data-app-theme="night"] .customer-page .public-order-name{color:#E7F0EA!important}
