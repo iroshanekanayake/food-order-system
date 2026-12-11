@@ -58,7 +58,13 @@ function renderMealOptions() {
 }
 function canOrderNow() { return Boolean(activeOrder?.isOpen) && withinHours(activeOrder); }
 function selectedOrderDate() { return $("customerOrderDate").value || publicBoardDate(activeOrder || {}); }
+function tomorrowDate() {
+  const day = new Date(`${sriLankaToday()}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + 1);
+  return day.toISOString().slice(0, 10);
+}
 function updateCustomerDateRange() {
+  $("foodDate").value = formatDate(tomorrowDate());
   const input = $("customerOrderDate");
   const today = sriLankaToday();
   const minimum = activeOrder?.date && activeOrder.date < today ? activeOrder.date : (activeOrder?.previousDate || previousSriLankaDate(today));
@@ -275,7 +281,7 @@ if (!configIsReady()) {
       if (orderDate < minimum) return showMessage("ඊයේ දිනයට පෙර දිනයක් තෝරාගත නොහැක.", "error");
       const id = await sha256(`${orderDate}|${normalizedName}|${phone}`);
       pendingOrder = { id, name, normalizedName, phone, quantity, mealType, unitPrice, totalPrice, orderDate };
-      $("previewDetails").textContent = `දිනය: ${formatDate(orderDate)} | නම: ${name} | දුරකථන අංකය: ${phone} | වර්ගය: ${mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය"} | ප්‍රමාණය: ${quantity} | මුළු මුදල: ${unitPrice > 0 ? `රු. ${totalPrice.toLocaleString("en-LK")}` : "මිල සකසා නැත"}`;
+      $("previewDetails").textContent = `ඇණවුම් දිනය: ${formatDate(orderDate)} | නම: ${name} | දුරකථන අංකය: ${phone} | වර්ගය: ${mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය"} | ප්‍රමාණය: ${quantity} | මුළු මුදල: ${unitPrice > 0 ? `රු. ${totalPrice.toLocaleString("en-LK")}` : "මිල සකසා නැත"}`;
       $("confirmPanel").hidden = false; $("confirmPanel").scrollIntoView({ behavior: "smooth", block: "center" });
       showMessage("තහවුරු කිරීමට පෙර ඇණවුම පරීක්ෂා කරන්න.");
     });

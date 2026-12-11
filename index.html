@@ -57,9 +57,9 @@
 
     <section class="form-card card">
       <form id="orderForm">
-        <label for="customerOrderDate">ඉදිරි දිනයකට අවශ්‍ය නම් පමණක් තෝරන්න</label>
-        <input id="customerOrderDate" name="customerOrderDate" type="date" required>
-        <p class="muted small" id="customerDateHint">අවශ්‍ය නම් පමණක් ඊයේ දිනයේ සිට ඉදිරි දිනයක් තෝරාගත හැකියි.</p>
+        <label for="customerOrderDate">කෑම අවශ්‍ය දිනය</label>
+        <input type="hidden" id="customerOrderDate">
+        <input type="text" id="foodDate" disabled aria-label="කෑම අවශ්‍ය දිනය">
         <label for="customerName">ඔබගේ නම ඇතුළත් කරන්න</label>
         <input id="customerName" name="customerName" type="text" maxlength="60"
                autocomplete="name" placeholder="ඔබගේ නම" required>
