@@ -76,6 +76,11 @@ function applyAppAppearance(settings) {
   const brightness = Math.min(100, Math.max(50, Number(settings?.wallpaperBrightness ?? 80)));
   document.documentElement.style.setProperty("--wallpaper-brightness", String(brightness / 100));
   document.documentElement.style.setProperty("--app-accent", /^#[0-9a-fA-F]{6}$/.test(settings?.profileColour || "") ? settings.profileColour : "#1F5A40");
+  const root = document.documentElement;
+  try {
+    localStorage.setItem("foodOrderAppearance", JSON.stringify({ theme, wallpaper, brightness: String(brightness / 100), accent: root.style.getPropertyValue("--app-accent") }));
+  } catch (_) {}
+  root.classList.remove("booting");
 }
 function setOrderState(order) {
   $("loadHelp")?.remove();
@@ -105,6 +110,13 @@ function setOrderState(order) {
     showMessage(orderWindowText(order));
   }
 }
+function orderedTime(order) {
+  const when = order.createdAt?.toDate?.();
+  if (!when) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: true }).formatToParts(when);
+  const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
+  return `${p.day}/${p.month} ${p.hour}:${p.minute} ${p.dayPeriod.toUpperCase()}`;
+}
 async function renderPublicOrders(rows, date) {
   const list = $("publicOrderList"), image = $("publicOrdersImage");
   list.replaceChildren();
@@ -113,7 +125,7 @@ async function renderPublicOrders(rows, date) {
     const row = document.createElement("div"); row.className = "public-order-row";
     const number = document.createElement("span"); number.className = "public-order-number"; number.textContent = String(index + 1);
     const name = document.createElement("span"); name.className = "public-order-name"; name.textContent = order.name || "නම සඳහන් නැත";
-    const type = document.createElement("span"); type.className = "public-order-type"; type.textContent = order.mealType === "egg" ? "🥚 බිත්තර" : "සාමාන්‍ය";
+    const type = document.createElement("span"); type.className = "public-order-type"; type.textContent = `${order.mealType === "egg" ? "🥚 බිත්තර" : "සාමාන්‍ය"}${orderedTime(order) ? ` · 🕒 ${orderedTime(order)}` : ""}`;
     const qty = document.createElement("strong"); qty.className = "public-order-qty"; qty.textContent = `${Number(order.quantity || 0)}ක්`;
     row.append(number, name, type, qty); list.append(row);
   });
@@ -136,7 +148,8 @@ async function renderPublicOrders(rows, date) {
     const y = 322 + index * rowHeight;
     ctx.fillStyle = index % 2 ? "#fff" : "#edf3ef"; ctx.fillRect(55, y, 890, rowHeight);
     ctx.fillStyle = "#202923"; ctx.font = "600 25px Inter, sans-serif"; ctx.fillText(String(index + 1), 82, y + 48);
-    ctx.font = "600 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(String(order.name || "").slice(0, 30), 190, y + 48);
+    ctx.font = "600 25px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(String(order.name || "").slice(0, 30), 190, y + 36);
+    ctx.fillStyle = "#6d786f"; ctx.font = "500 18px Inter, sans-serif"; ctx.fillText(orderedTime(order), 190, y + 63); ctx.fillStyle = "#202923";
     ctx.font = "600 20px 'Noto Sans Sinhala', sans-serif"; ctx.fillText(order.mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය", 670, y + 48);
     ctx.font = "700 26px 'Noto Sans Sinhala', sans-serif"; ctx.textAlign = "right"; ctx.fillText(`${Number(order.quantity || 0)}ක්`, 910, y + 48); ctx.textAlign = "left";
   });
@@ -158,7 +171,7 @@ function listenForPublicOrders(date) {
   $("publicOrdersDate").textContent = `දිනය: ${formatDate(date)}${date !== sriLankaToday() ? " · අද ඇණවුම් ආරම්භ වන තුරු ඊයේ ලැයිස්තුව" : ""}`;
   $("publicOrdersLoading").hidden = false;
   unsubscribePublicOrders = onSnapshot(query(collection(db, "orders"), where("orderDate", "==", date)), snapshot => {
-    const rows = snapshot.docs.map(item => item.data());
+    const rows = snapshot.docs.map(item => item.data({ serverTimestamps: "estimate" }));
     $("publicOrdersLoading").hidden = true;
     renderPublicOrders(rows, date).catch(error => console.error("Public order image error", error));
   }, error => {

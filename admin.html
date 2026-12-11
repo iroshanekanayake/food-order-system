@@ -15,6 +15,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
+  <style>html.booting body{visibility:hidden}html.booting{background:#293632}</style>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var a = JSON.parse(localStorage.getItem('foodOrderAppearance'));
+        if (a) {
+          root.dataset.appTheme = a.theme; root.dataset.appWallpaper = a.wallpaper;
+          root.style.setProperty('--wallpaper-brightness', a.brightness);
+          root.style.setProperty('--app-accent', a.accent);
+          return;
+        }
+      } catch (e) {}
+      root.classList.add('booting');
+      setTimeout(function () { root.classList.remove('booting'); }, 3000);
+    })();
+  </script>
 </head>
 <body class="admin-page">
   <main class="admin-wrap">
@@ -140,7 +157,7 @@
         <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.23</footer>
+    <footer class="admin-footer">Food Order System · Version 1.24</footer>
     <nav class="admin-bottom-nav" aria-label="ප්‍රධාන මෙනුව">
       <button type="button" class="active" data-admin-nav="home"><span>⌂</span><small>Home</small></button>
       <button type="button" data-admin-nav="orders"><span>▤</span><small>Orders</small></button>

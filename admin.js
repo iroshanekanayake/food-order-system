@@ -58,6 +58,11 @@ function applyAppAppearance(settings) {
   const brightness = Math.min(100, Math.max(50, Number(settings?.wallpaperBrightness ?? 80)));
   document.documentElement.style.setProperty("--wallpaper-brightness", `${brightness / 100}`);
   document.documentElement.style.setProperty("--app-accent", /^#[0-9a-fA-F]{6}$/.test(settings?.profileColour || "") ? settings.profileColour : "#1F5A40");
+  const root = document.documentElement;
+  try {
+    localStorage.setItem("foodOrderAppearance", JSON.stringify({ theme, wallpaper, brightness: String(brightness / 100), accent: root.style.getPropertyValue("--app-accent") }));
+  } catch (_) {}
+  root.classList.remove("booting");
 }
 function setRadioValue(name, value) {
   const radio = document.querySelector(`input[name="${name}"][value="${CSS.escape(String(value))}"]`);
