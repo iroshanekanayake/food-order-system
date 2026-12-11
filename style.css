@@ -375,3 +375,4 @@ fieldset{border:0;padding:0;margin-left:0;margin-right:0}
 .public-order-totals strong{color:var(--pri)}
 .meal-total-preview:empty,.confirm-panel[hidden],.customer-order-result[hidden]{display:none}
 .customer-footer{color:var(--ink)}
+.contact-phone{display:inline-block;margin:4px 0 12px;padding:8px 18px;border-radius:999px;background:var(--card);border:1px solid var(--pri2);color:var(--ink);font-weight:700;font-size:1.1rem;text-decoration:none}
