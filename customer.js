@@ -4,6 +4,7 @@ import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
 const form = $("orderForm"), submitButton = $("submitButton");
+let dateChosenByUser = false;
 let db, activeOrder = null, unsubscribeOrder = null, unsubscribePublicOrders = null, publicOrdersDate = null, pendingOrder = null, customerOrderBlob = null;
 function showMessage(text, type = "success") {
   const box = $("formMessage"); box.textContent = text;
@@ -62,7 +63,7 @@ function updateCustomerDateRange() {
   const today = sriLankaToday();
   const minimum = activeOrder?.date && activeOrder.date < today ? activeOrder.date : (activeOrder?.previousDate || previousSriLankaDate(today));
   input.min = minimum;
-  if (!input.value || input.value < minimum) input.value = publicBoardDate(activeOrder || {});
+  if (!dateChosenByUser || !input.value || input.value < minimum) input.value = publicBoardDate(activeOrder || {});
   listenForPublicOrders(selectedOrderDate());
   $("orderDate").textContent = activeOrder ? `ඇණවුම් දිනය: ${formatDate(selectedOrderDate())}` : "කරුණාකර පසුව නැවත බලන්න.";
 }
@@ -77,6 +78,7 @@ function applyAppAppearance(settings) {
   document.documentElement.style.setProperty("--app-accent", /^#[0-9a-fA-F]{6}$/.test(settings?.profileColour || "") ? settings.profileColour : "#1F5A40");
 }
 function setOrderState(order) {
+  $("loadHelp")?.remove();
   activeOrder = order;
   applyAppAppearance(order || {});
   updateCustomerDateRange();
@@ -205,6 +207,7 @@ async function showCustomerOrder(order) {
 }
 async function confirmOrder() {
   if (!pendingOrder || !canOrderNow()) { hideConfirmation(); showMessage("දැන් ඇණවුම් භාරගන්නේ නැහැ. " + (activeOrder ? orderWindowText(activeOrder) : ""), "error"); return; }
+  if (!navigator.onLine) { showMessage("Internet සම්බන්ධතාව නැහැ. සම්බන්ධ වූ පසු නැවත තහවුරු කරන්න.", "error"); return; }
   const order = pendingOrder;
   $("confirmOrderButton").disabled = true; $("confirmOrderButton").textContent = "යවමින්...";
   try {
@@ -234,6 +237,7 @@ if (!configIsReady()) {
       console.error(error); showMessage("ඇණවුම් තොරතුරු ලබාගැනීමට නොහැකි වුණා. Internet පරීක්ෂා කරන්න.", "error"); submitButton.disabled = true;
     });
     $("customerOrderDate").addEventListener("change", () => {
+      dateChosenByUser = true;
       hideConfirmation();
       listenForPublicOrders(selectedOrderDate());
       $("orderDate").textContent = `ඇණවුම් දිනය: ${formatDate(selectedOrderDate())}`;

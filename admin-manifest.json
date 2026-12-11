@@ -5,7 +5,7 @@
   "description": "දෛනික කෑම ඇණවුම් පාලනය",
   "lang": "si",
   "start_url": "./admin.html",
-  "scope": "./",
+  "scope": "./admin.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#293832",

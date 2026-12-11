@@ -4,6 +4,7 @@ const applyUpdateButton = document.getElementById('applyUpdateButton');
 const laterUpdateButton = document.getElementById('laterUpdateButton');
 let waitingWorker = null;
 let reloading = false;
+let updateRequested = false;
 let installPrompt = null;
 const installButton = document.getElementById('installAppButton');
 
@@ -33,6 +34,7 @@ function showUpdate(worker) {
 if (applyUpdateButton) {
   applyUpdateButton.addEventListener('click', () => {
     if (!waitingWorker) return;
+    updateRequested = true;
     applyUpdateButton.disabled = true;
     applyUpdateButton.textContent = 'Update වෙමින්...';
     waitingWorker.postMessage({ type: 'SKIP_WAITING' });
@@ -67,7 +69,7 @@ if ('serviceWorker' in navigator) {
   });
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading) return;
+    if (!updateRequested || reloading) return;
     reloading = true;
     window.location.reload();
   });

@@ -30,7 +30,7 @@
     <section class="order-info card" aria-live="polite">
       <span class="status-dot" id="statusDot"></span>
       <div class="order-info-copy">
-        <p class="muted-label">හෙට දවසේ කෑම</p>
+        <p class="muted-label">අද දවසේ කෑම</p>
         <h2 id="orderTitle">ඇණවුම් තොරතුරු ලබාගනිමින්...</h2>
         <p class="muted" id="orderDate"></p>
         <p class="order-window-notice" id="orderWindowNotice"></p>
@@ -45,7 +45,7 @@
         <p class="muted small" id="customerDateHint">ඊයේ දිනයේ සිට ඉදිරි දිනයක් තෝරාගත හැකියි.</p>
         <label for="customerName">ඔබගේ නම ඇතුළත් කරන්න</label>
         <input id="customerName" name="customerName" type="text" maxlength="60"
-               autocomplete="name" placeholder="ඔබගේ නම" required>
+               autocomplete="name" placeholder="ඔබගේ සම්පූර්ණ නම" required>
         <label for="customerPhone">දුරකථන අංකය</label>
         <input id="customerPhone" name="customerPhone" type="tel" inputmode="numeric" maxlength="10"
                autocomplete="tel" pattern="07[0-9]{8}" placeholder="07XXXXXXXX" required>
@@ -103,6 +103,20 @@
     <footer class="customer-footer">ඔබගේ ඇණවුමට ස්තූතියි! ❤️</footer>
   </main>
   <div class="update-overlay" id="updateOverlay" hidden><div class="update-dialog"><div class="update-icon">⬆️</div><h2>අලුත් Update එකක් තිබේ!</h2><p>Food Order App එකේ අලුත් සංස්කරණයක් සූදානම්. දැන් Update කරන්නද?</p><div class="action-row"><button class="btn btn-primary" id="applyUpdateButton" type="button">දැන් Update කරන්න</button><button class="btn btn-soft" id="laterUpdateButton" type="button">පසුව</button></div></div></div>
+  <script>
+    setTimeout(function () {
+      var status = document.getElementById('customerStatus');
+      if (!status || status.textContent.trim() !== 'පරීක්ෂා කරමින්') return;
+      var box = document.createElement('div');
+      box.id = 'loadHelp'; box.className = 'message-box message-error';
+      box.textContent = 'තොරතුරු Load වීමට ප්‍රමාද වෙනවා. ';
+      var button = document.createElement('button');
+      button.type = 'button'; button.className = 'btn btn-primary'; button.textContent = 'නැවත Load කරන්න';
+      button.onclick = function () { location.reload(); };
+      box.appendChild(button);
+      document.querySelector('.order-info').after(box);
+    }, 12000);
+  </script>
   <script type="module" src="./customer.js"></script>
   <script src="./pwa.js" defer></script>
 </body>

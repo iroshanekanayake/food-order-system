@@ -1,4 +1,4 @@
-const CACHE_NAME = 'food-order-pwa-v1.21';
+const CACHE_NAME = 'food-order-pwa-v1.23';
 const APP_SHELL = [
   './', './index.html', './admin.html', './style.css',
   './customer.js', './admin.js', './firebase-config.js', './pwa.js',
@@ -8,7 +8,7 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload' })))));
   // Do not skip waiting automatically. The page displays an Update button first.
 });
 
@@ -24,23 +24,46 @@ self.addEventListener('activate', event => {
   })());
 });
 
+// Firebase SDK and fonts: versioned files, so keep them across app updates.
+const LIB_CACHE = 'food-order-libs-v1';
+const isLibrary = url =>
+  (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) ||
+  url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+
+async function save(cacheName, request, response) {
+  try { await (await caches.open(cacheName)).put(request, response); } catch (_) {}
+}
+
+async function cacheFirst(event, cacheName) {
+  const cached = await caches.match(event.request);
+  if (cached) return cached;
+  const response = await fetch(event.request);
+  if (response.ok) event.waitUntil(save(cacheName, event.request, response.clone()));
+  return response;
+}
+
+// Network first, but fall back to the saved copy if the network is slow or broken.
+async function networkFirst(event) {
+  const request = event.request;
+  const network = fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(response => {
+    if (response.ok) event.waitUntil(save(CACHE_NAME, request, response.clone()));
+    return response;
+  });
+  event.waitUntil(network.catch(() => {}));
+  const cached = await caches.match(request, { ignoreSearch: true });
+  if (!cached) return network;
+  const timeout = new Promise(resolve => setTimeout(() => resolve(cached), 4000));
+  return Promise.race([network.then(r => (r.ok ? r : cached)).catch(() => cached), timeout]);
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
+  if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-  // Network-first for app documents/scripts/styles so updated files are used as soon as activated.
+  if (isLibrary(url)) { event.respondWith(cacheFirst(event, LIB_CACHE)); return; }
+  if (url.origin !== self.location.origin) return;
   const isAppFile = /\.(html|js|css|json)$/.test(url.pathname) || url.pathname.endsWith('/');
-  if (isAppFile) {
-    event.respondWith(fetch(request).then(response => {
-      if (response && response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
-      return response;
-    }).catch(() => caches.match(request)));
-    return;
-  }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response && response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
-    return response;
-  })));
+  event.respondWith(isAppFile ? networkFirst(event) : cacheFirst(event, CACHE_NAME));
 });
 
 
