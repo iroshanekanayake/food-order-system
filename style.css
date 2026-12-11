@@ -367,3 +367,11 @@ input:checked+i{outline:3px solid #22D3EE;outline-offset:2px}
 .message-box:empty,.order-window-notice:empty{display:none}
 fieldset{border:0;padding:0;margin-left:0;margin-right:0}
 #foodDate{margin-bottom:16px}
+/* inner cards */
+.public-order-totals>*,.public-order-list>*,.confirm-panel,.meal-total-preview,.customer-order-result,.settings-feature,.manual-order-card,.notification-setup{background:var(--card);border:1px solid var(--pri2);border-radius:18px;box-shadow:0 8px 16px -8px var(--sh),inset 0 2px 2px var(--hi),inset 0 -3px 5px var(--lo)}
+.public-order-totals>*,.confirm-panel,.meal-total-preview{padding:14px}
+.public-order-list{display:grid;gap:10px}
+.public-order-list>*{padding:12px}
+.public-order-totals strong{color:var(--pri)}
+.meal-total-preview:empty,.confirm-panel[hidden],.customer-order-result[hidden]{display:none}
+.customer-footer{color:var(--ink)}
