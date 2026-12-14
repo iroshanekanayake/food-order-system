@@ -1,7 +1,7 @@
-const CACHE_NAME = 'food-order-pwa-v1.28';
+const CACHE_NAME = 'food-order-pwa-v1.29';
 const APP_SHELL = [
   './', './index.html', './admin.html', './style.css',
-  './customer.js', './admin.js', './firebase-config.js', './pwa.js',
+  './customer.js', './customer-push.js', './admin.js', './firebase-config.js', './pwa.js',
   './customer-manifest.json', './admin-manifest.json', './icon.svg',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './admin-icon-192.png', './admin-icon-512.png', './admin-icon-maskable-512.png'
@@ -71,7 +71,7 @@ self.addEventListener('fetch', event => {
 // The app then prepares the day's order image for download/share.
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const targetUrl = new URL(event.notification.data?.url || './admin.html', self.location.origin).href;
+  const targetUrl = new URL(event.notification.data?.url || './admin.html', self.registration.scope).href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
@@ -82,4 +82,24 @@ self.addEventListener('notificationclick', event => {
     }
     return self.clients.openWindow(targetUrl);
   })());
+});
+
+
+// Web Push (Firebase Cloud Messaging) reminders for customers.
+// The server sends the text in `notification` or `data`; we always show it ourselves.
+self.addEventListener('push', event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (_) {}
+  const n = payload.notification || {};
+  const d = payload.data || {};
+  const title = n.title || d.title || 'Food Order';
+  const options = {
+    body: n.body || d.body || 'කෑම ඇණවුම් කිරීමට මතක් කිරීමක්',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: d.tag || 'food-order-reminder',
+    renotify: true,
+    data: { url: d.url || './index.html' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
 });

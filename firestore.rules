@@ -100,5 +100,24 @@ service cloud.firestore {
       allow read, delete: if true;
       allow update: if false;
     }
+
+    // Customer reminder (Web Push) tokens. Clients may add a token and record the last date they ordered.
+    // Nobody can read or delete them from the browser; only the server (service account) reads them.
+    match /pushTokens/{tokenId} {
+      allow create: if
+        request.resource.data.keys().hasAll(['token', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['token', 'createdAt', 'updatedAt'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() >= 50
+        && request.resource.data.token.size() <= 600
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastOrderDate', 'updatedAt'])
+        && request.resource.data.lastOrderDate is string
+        && request.resource.data.lastOrderDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.updatedAt == request.time;
+      allow read, delete: if false;
+    }
   }
 }

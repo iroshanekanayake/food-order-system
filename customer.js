@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, doc, getDoc, onSnapshot, setDoc, serverTimestamp, collection, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { initReminders, markOrdered } from "./customer-push.js";
 
 const $ = id => document.getElementById(id);
 const form = $("orderForm"), submitButton = $("submitButton");
@@ -240,6 +241,7 @@ async function confirmOrder() {
       mealType: order.mealType, unitPrice: order.unitPrice, totalPrice: order.totalPrice,
       orderDate: order.orderDate, createdAt: serverTimestamp()
     });
+    markOrdered(order.orderDate);
     showMessage("ඔබගේ ඇණවුම සාර්ථකව ලැබුණා! ස්තූතියි.");
     await showCustomerOrder({ ...order, title: activeOrder.title });
   } catch (error) {
@@ -256,6 +258,7 @@ if (!configIsReady()) {
 } else {
   try {
     const app = initializeApp(firebaseConfig); db = getFirestore(app);
+    initReminders();
     unsubscribeOrder = onSnapshot(doc(db, "settings", "activeOrder"), snapshot => setOrderState(snapshot.exists() ? snapshot.data() : null), error => {
       console.error(error); showMessage("ඇණවුම් තොරතුරු ලබාගැනීමට නොහැකි වුණා. Internet පරීක්ෂා කරන්න.", "error"); submitButton.disabled = true;
     });

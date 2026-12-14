@@ -154,3 +154,38 @@ v1.21 Date selection and manual orders:
 - Admin has a Manual Order form to add an order to any date, even outside customer ordering hours.
 - Firestore Rules now require previousDate in activeOrder and allow manualEntry records. Publish the included firestore.rules after uploading.
 - IMPORTANT: This no-login project cannot securely prove that a manualEntry write came only from the Admin page. Anyone able to call Firestore directly may forge manualEntry=true. Use Firebase Authentication / App Check before relying on this for restricted admin-only writes.
+
+
+VERSION 1.29 – CUSTOMER REMINDER NOTIFICATIONS (WEB PUSH)
+=========================================================
+Customer App එකේ "🔔 කෑම ඇණවුම් මතක් කිරීම් සක්‍රිය කරන්න" බොත්තමක් ඇත. Customer එය ඔබා Allow කළ පසු:
+ - හවස 8.00ට "හෙට කෑම ඇණවුම් කළාද?" notification එක එයි.
+ - ඇණවුම් අවසන් වීමට විනාඩි 30කට පෙර (Admin ගේ Closing Time අනුව) දෙවන මතක් කිරීම එයි.
+ - අදට/හෙටට දැනටමත් ඇණවුම් කළ අයට එම දිනය සඳහා මතක් කිරීම නොයැවේ.
+Android Chrome හි App එක Install නොකළත් ක්‍රියා කරයි. iPhone හි Home Screen එකට Add කර එතැනින් විවෘත කළ යුතුයි.
+
+SETUP (එක් වරක් පමණි)
+-----------------------
+1. Firebase Console > Project settings > Cloud Messaging > "Web Push certificates" > Generate key pair.
+   ලැබෙන PUBLIC key එක firebase-config.js හි vapidKey හි paste කරන්න (රහස් key එකක් නොවේ).
+2. Firebase Console > Firestore > Rules: මෙම ZIP එකේ firestore.rules සම්පූර්ණයෙන් paste කර Publish කරන්න (pushTokens නීති එකතු වී ඇත).
+3. Firebase Console > Project settings > Service accounts > "Generate new private key". JSON file එක බාගන්න.
+   GitHub repo > Settings > Secrets and variables > Actions > New repository secret:
+       Name: FIREBASE_SERVICE_ACCOUNT     Value: JSON file එකේ සම්පූර්ණ අන්තර්ගතය
+   (මෙම JSON එක repo එකට upload කරන්න එපා; Secret එකක් ලෙස පමණක් දාන්න.)
+4. Google Cloud Console හි "Firebase Cloud Messaging API" Enabled බව තහවුරු කරන්න (සාමාන්‍යයෙන් default enabled).
+5. ZIP එකේ සියලු files GitHub repo එකේ root එකට upload කරන්න (folders නැත; send-reminders.mjs සහ reminder-logic.mjs ද root එකේම).
+   පසුව GitHub > Add file > Create new file: filename එකට  .github/workflows/reminders.yml  කියා type කර (/ ගැසූ විට folder හැදේ),
+   ZIP එකේ ඇති reminders.yml හි සම්පූර්ණ අන්තර්ගතය paste කර Commit කරන්න. (root එකේ ඇති reminders.yml එක upload කළත් නොවැරදේ; එය වැඩ නොකරයි.)
+6. පරීක්ෂා කිරීම: Phone එකේ Customer App එකේ බොත්තම ඔබා Allow කරන්න. GitHub > Actions > "Customer reminders" > Run workflow > test ✔ > Run.
+   විනාඩියක් ඇතුළත phone එකට "Food Order test" notification එක ලැබිය යුතුයි.
+
+තාවකාලිකව නවත්වන්න: GitHub repo > Settings > Secrets and variables > Actions > Variables > REMINDERS_ENABLED = false.
+
+සීමා
+-----
+ - GitHub Actions schedule එක විනාඩි 5–30ක් පමණ ප්‍රමාද විය හැක. 8.00ට නියමිත notification එක 8.00 – 9.30 අතර යැවේ.
+ - Repo එකේ මාස 2ක් activity නැත්නම් GitHub scheduled workflow එක auto-pause කරයි; Actions tab එකෙන් නැවත Enable කරන්න.
+ - Customer ගේ phone එක Offline / Battery saver නම් notification ප්‍රමාද විය හැක.
+ - Admin Settings වල Closing Time වෙනස් කළොත් closing-reminder එක ස්වයංක්‍රීයව එයට අනුව ගැලපේ.
+ - service-worker එකේ notification click URL එක දැන් site scope එකට අනුව විවෘත වේ (GitHub Pages sub-folder එකේදී ද නිවැරදිව).

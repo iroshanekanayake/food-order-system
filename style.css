@@ -376,3 +376,6 @@ fieldset{border:0;padding:0;margin-left:0;margin-right:0}
 .meal-total-preview:empty,.confirm-panel[hidden],.customer-order-result[hidden]{display:none}
 .customer-footer{color:var(--ink)}
 .contact-phone{display:inline-block;margin:4px 0 12px;padding:8px 18px;border-radius:999px;background:var(--card);border:1px solid var(--pri2);color:var(--ink);font-weight:700;font-size:1.1rem;text-decoration:none}
+
+.reminder-note{margin:8px auto 0;max-width:34ch;text-align:center;font-size:.9rem}
+#enableRemindersButton[hidden],#reminderNote[hidden]{display:none}

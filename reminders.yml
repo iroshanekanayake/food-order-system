@@ -1,0 +1,33 @@
+name: Customer reminders
+
+on:
+  schedule:
+    - cron: "30 14 * * *"        # 8:00 PM Sri Lanka (evening reminder)
+    - cron: "*/15 0-6 * * *"     # 5:30 AM - 12:30 PM Sri Lanka (closing-soon check, sends only inside the window)
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send a test notification to everyone subscribed"
+        type: boolean
+        default: false
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - run: node send-reminders.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          REMINDERS_ENABLED: ${{ vars.REMINDERS_ENABLED }}
+          SITE_URL: ./index.html
+          FORCE_KIND: ${{ inputs.test && 'test' || '' }}
