@@ -28,6 +28,23 @@ export async function markOrdered(orderDate) {
   catch (error) { console.warn("markOrdered failed:", error); }
 }
 
+// The app only activates a new service worker after the user taps "Update". Push needs the newest worker
+// (it contains the push handler), so activate a waiting one here before subscribing.
+async function ensureLatestWorker() {
+  let registration = await navigator.serviceWorker.ready;
+  try { await registration.update(); } catch (_) {}
+  const waiting = registration.waiting;
+  if (waiting) {
+    await new Promise(resolve => {
+      waiting.addEventListener("statechange", () => { if (waiting.state === "activated") resolve(); });
+      waiting.postMessage({ type: "SKIP_WAITING" });
+      setTimeout(resolve, 4000);
+    });
+    registration = await navigator.serviceWorker.ready;
+  }
+  return registration;
+}
+
 async function subscribe() {
   const button = $("enableRemindersButton");
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -37,18 +54,21 @@ async function subscribe() {
   try {
     const permission = await Notification.requestPermission();
     if (permission !== "granted") { note("Notification අවසරය ලැබුණේ නැහැ. Browser settings වලින් Allow කර නැවත උත්සාහ කරන්න."); button.disabled = false; return; }
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await ensureLatestWorker();
     const token = await getToken(getMessaging(getApps().length ? getApp() : initializeApp(firebaseConfig)), { vapidKey, serviceWorkerRegistration: registration });
     if (!token) throw new Error("No token");
     const id = await sha256(token);
     try {
       await setDoc(doc(db(), "pushTokens", id), { token, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
     } catch (error) {
-      if (error.code !== "permission-denied") throw error; // already saved earlier
+      // permission-denied is only fine when this phone already saved the same token before.
+      if (!(error.code === "permission-denied" && readId() === id)) throw error;
     }
     saveId(id); setActiveUi(); note("හොඳයි! හවස 8ට සහ ඇණවුම් අවසන් වීමට පෙර මතක් කරනවා.");
   } catch (error) {
-    console.error(error); note("මතක් කිරීම් සක්‍රිය කිරීමට නොහැකි වුණා. පසුව නැවත උත්සාහ කරන්න."); button.disabled = false;
+    console.error(error);
+    const hint = error.code === "permission-denied" ? " (Firestore Rules Publish කර නැත)" : error.code ? ` (${error.code})` : "";
+    note("මතක් කිරීම් සක්‍රිය කිරීමට නොහැකි වුණා" + hint + ". පසුව නැවත උත්සාහ කරන්න."); button.disabled = false;
   }
 }
 
@@ -58,7 +78,7 @@ export async function initReminders() {
   if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
   try { if (!(await isSupported())) return; } catch (_) { return; }
   button.hidden = false;
-  if (Notification.permission === "granted" && readId()) { setActiveUi(); return; }
+  if (Notification.permission === "granted" && readId()) { setActiveUi(); ensureLatestWorker().catch(() => {}); return; }
   if (Notification.permission === "denied") note("Notification Block කර ඇත. Browser settings වලින් Allow කළොත් මතක් කිරීම් ලබාගත හැක.");
   button.addEventListener("click", subscribe);
 }

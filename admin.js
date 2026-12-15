@@ -6,6 +6,17 @@ import {
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
+function renderReminderStatus(data) {
+  const fmt = ts => ts?.toDate ? ts.toDate().toLocaleString("si-LK", { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" }) : "";
+  const kinds = { evening: "හවස මතක් කිරීම", closing: "අවසන් වීමට පෙර මතක් කිරීම", test: "පරීක්ෂණ" };
+  if (!data) { $("reminderSubscribers").textContent = "තවම Reminder run එකක් සිදු වී නැත (GitHub Actions පරීක්ෂා කරන්න)."; $("reminderLast").textContent = ""; $("reminderError").hidden = true; return; }
+  $("reminderSubscribers").textContent = `🔔 Reminders සක්‍රිය කළ customers: ${data.subscribers ?? 0}${data.checkedAt ? ` (පරීක්ෂා කළේ ${fmt(data.checkedAt)})` : ""}`;
+  $("reminderLast").textContent = data.lastSentAt ? `අවසන් යැවීම: ${kinds[data.lastKind] || data.lastKind} – ${fmt(data.lastSentAt)} – සාර්ථක ${data.lastSent ?? 0}, අසාර්ථක ${data.lastFailed ?? 0}` : "තවම notification යවා නැත.";
+  $("reminderError").hidden = !data.lastError; $("reminderError").textContent = data.lastError ? `⚠️ අවසන් දෝෂය: ${data.lastError}` : "";
+}
+function listenReminderStatus() {
+  onSnapshot(doc(db, "pushState", "last"), snap => renderReminderStatus(snap.exists() ? snap.data() : null), () => { $("reminderSubscribers").textContent = "Reminder තත්ත්වය කියවීමට නොහැක (Firestore Rules Publish කරන්න)."; });
+}
 let db, orders = [], activeOrder = null, ordersUnsubscribe = null;
 let selectedDate = "";
 let dateRolloverBusy = false;
@@ -443,7 +454,7 @@ document.querySelectorAll("[data-admin-nav]").forEach(button => button.addEventL
 }));
 
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) message("firebase-config.js තුළ Firebase Configuration එක පරීක්ෂා කරන්න.", true);
-else { try { const app = initializeApp(firebaseConfig); db = getFirestore(app); refreshAll().then(() => handleNotificationDownloadRequest()); prepareClosingNotifications(); } catch (error) { console.error(error); message("Firebase වෙත සම්බන්ධ වීමට නොහැකි වුණා: " + error.message, true); } }
+else { try { const app = initializeApp(firebaseConfig); db = getFirestore(app); listenReminderStatus(); refreshAll().then(() => handleNotificationDownloadRequest()); prepareClosingNotifications(); } catch (error) { console.error(error); message("Firebase වෙත සම්බන්ධ වීමට නොහැකි වුණා: " + error.message, true); } }
 window.addEventListener("beforeunload", () => ordersUnsubscribe?.());
 
 // LIFE-BUDDY reference: live wallpaper brightness preview

@@ -101,6 +101,12 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Reminder status written only by the server (GitHub Action); the Admin app reads it.
+    match /pushState/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Customer reminder (Web Push) tokens. Clients may add a token and record the last date they ordered.
     // Nobody can read or delete them from the browser; only the server (service account) reads them.
     match /pushTokens/{tokenId} {

@@ -189,3 +189,11 @@ SETUP (එක් වරක් පමණි)
  - Customer ගේ phone එක Offline / Battery saver නම් notification ප්‍රමාද විය හැක.
  - Admin Settings වල Closing Time වෙනස් කළොත් closing-reminder එක ස්වයංක්‍රීයව එයට අනුව ගැලපේ.
  - service-worker එකේ notification click URL එක දැන් site scope එකට අනුව විවෘත වේ (GitHub Pages sub-folder එකේදී ද නිවැරදිව).
+
+v1.29b – Reminder fixes
+-----------------------
+ - Customer බොත්තම දැන් Firestore Rules Publish කර නැත්නම් "සාර්ථකයි" කියා වැරදි පණිවුඩයක් නොපෙන්වයි; දෝෂය පෙන්වයි.
+ - Subscribe කරන විට නවතම Service Worker (push handler සහිත) ස්වයංක්‍රීයව සක්‍රිය කරයි.
+ - Admin Dashboard එකේ "🔔 Customer මතක් කිරීම්" කාඩ් එකක්: subscribers ගණන, අවසන් යැවීම, සාර්ථක/අසාර්ථක ගණන, දෝෂ.
+ - firestore.rules නැවත Publish කරන්න (pushState rule එක අලුත්).
+ - GitHub Actions run log එකේ FAILED / SEND ERROR පේළි බලන්න; දෝෂ කේතය ඒවායින් පෙනේ.

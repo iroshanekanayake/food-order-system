@@ -14,6 +14,10 @@ const [settingsSnap, stateSnap] = await Promise.all([db.doc("settings/activeOrde
 const settings = settingsSnap.exists ? settingsSnap.data() : null;
 const state = stateSnap.exists ? stateSnap.data() : {};
 const siteUrl = process.env.SITE_URL || "./index.html";
+const stateRef = db.doc("pushState/last");
+const FV = admin.firestore.FieldValue;
+const subscribers = (await db.collection("pushTokens").count().get()).data().count;
+await stateRef.set({ subscribers, checkedAt: FV.serverTimestamp() }, { merge: true });
 
 let plan = null;
 if (process.env.FORCE_KIND) {
@@ -33,20 +37,31 @@ const snap = await db.collection("pushTokens").get();
 const targets = snap.docs.filter(d => d.data().lastOrderDate !== plan.targetDate);
 console.log(`${plan.kind}: ${targets.length} of ${snap.size} subscribers (target date ${plan.targetDate}).`);
 
-let sent = 0, removed = 0;
+let sent = 0, failed = 0, removed = 0, lastError = null;
 for (let i = 0; i < targets.length; i += 500) {
   const chunk = targets.slice(i, i + 500);
-  const res = await admin.messaging().sendEachForMulticast({
-    tokens: chunk.map(d => d.data().token),
-    data: { title: plan.title, body: plan.body, url: siteUrl, tag: `food-order-${plan.kind}` },
-    webpush: { headers: { TTL: "7200", Urgency: "high" } }
-  });
-  sent += res.successCount;
-  await Promise.all(res.responses.map(async (r, idx) => {
-    const code = r.error?.code;
-    if (code === "messaging/registration-token-not-registered" || code === "messaging/invalid-registration-token") {
-      await chunk[idx].ref.delete(); removed++;
-    }
-  }));
+  try {
+    const res = await admin.messaging().sendEachForMulticast({
+      tokens: chunk.map(d => d.data().token),
+      data: { title: plan.title, body: plan.body, url: siteUrl, tag: `food-order-${plan.kind}` },
+      webpush: { headers: { TTL: "7200", Urgency: "high" } }
+    });
+    sent += res.successCount;
+    await Promise.all(res.responses.map(async (r, idx) => {
+      if (r.success) return;
+      failed++;
+      const code = r.error?.code;
+      lastError = `${code}: ${r.error?.message}`;
+      console.error("FAILED token", chunk[idx].id.slice(0, 8), lastError);
+      if (code === "messaging/registration-token-not-registered" || code === "messaging/invalid-registration-token") {
+        await chunk[idx].ref.delete(); removed++;
+      }
+    }));
+  } catch (error) {
+    failed += chunk.length; lastError = `${error.code || "error"}: ${error.message}`;
+    console.error("SEND ERROR (check that Firebase Cloud Messaging API is enabled and the service account is for this project):", lastError);
+  }
 }
-console.log(`Sent ${sent}, removed ${removed} dead tokens.`);
+console.log(`Sent ${sent}, failed ${failed}, removed ${removed} dead tokens.`);
+await stateRef.set({ lastKind: plan.kind, lastTarget: plan.targetDate, lastSent: sent, lastFailed: failed, lastError: lastError || null, lastSentAt: FV.serverTimestamp() }, { merge: true });
+if (failed && !sent) process.exitCode = 1;

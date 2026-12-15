@@ -379,3 +379,4 @@ fieldset{border:0;padding:0;margin-left:0;margin-right:0}
 
 .reminder-note{margin:8px auto 0;max-width:34ch;text-align:center;font-size:.9rem}
 #enableRemindersButton[hidden],#reminderNote[hidden]{display:none}
+.reminder-status-card{margin-top:14px}.reminder-status-card[hidden]{display:none}
