@@ -10,5 +10,5 @@ export const firebaseConfig = {
 };
 
 // Web Push (VAPID) public key: Firebase Console > Project settings > Cloud Messaging > Web Push certificates > Generate key pair.
-// This is a PUBLIC key and is safe to commit. Leave as-is to hide the reminder button.
-export const vapidKey = "PASTE_YOUR_WEB_PUSH_PUBLIC_KEY_HERE";
+// This is a PUBLIC key and is safe to commit.
+export const vapidKey = "BMyPzW4vG_ygI1_pclyPTQEDDPqVNfg9RdxIK9qEaJmzdyzZFCUXuUnVcA7ZwUIZjezlmVKb_RbI7DBSuihFsLU";
