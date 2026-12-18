@@ -1,4 +1,4 @@
-const CACHE_NAME = 'food-order-pwa-v1.29';
+const CACHE_NAME = 'food-order-pwa-v1.30';
 const APP_SHELL = [
   './', './index.html', './admin.html', './style.css',
   './customer.js', './customer-push.js', './admin.js', './firebase-config.js', './pwa.js',
@@ -62,7 +62,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (isLibrary(url)) { event.respondWith(cacheFirst(event, LIB_CACHE)); return; }
   if (url.origin !== self.location.origin) return;
-  const isAppFile = /\.(html|js|css|json)$/.test(url.pathname) || url.pathname.endsWith('/');
+  const isAppFile = /\.(html|js|css|json)$/.test(url.pathname) || /\/banner\.png$/.test(url.pathname) || url.pathname.endsWith('/');
   event.respondWith(isAppFile ? networkFirst(event) : cacheFirst(event, CACHE_NAME));
 });
 

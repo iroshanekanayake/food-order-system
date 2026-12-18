@@ -197,3 +197,11 @@ v1.29b – Reminder fixes
  - Admin Dashboard එකේ "🔔 Customer මතක් කිරීම්" කාඩ් එකක්: subscribers ගණන, අවසන් යැවීම, සාර්ථක/අසාර්ථක ගණන, දෝෂ.
  - firestore.rules නැවත Publish කරන්න (pushState rule එක අලුත්).
  - GitHub Actions run log එකේ FAILED / SEND ERROR පේළි බලන්න; දෝෂ කේතය ඒවායින් පෙනේ.
+
+
+VERSION 1.30 – TOP BANNER
+-------------------------
+Customer සහ Admin app දෙකේම උඩින් banner රූපයක් පෙන්වයි. රූපය repo එකේ root එකට  banner.png  නමින් upload කරන්න.
+ - රූපය නැත්නම් banner එක ස්වයංක්‍රීයව සැඟවේ (හිස් ඉඩක් නොපෙන්වයි).
+ - රූපය වෙනස් කිරීමට එම නමින්ම (banner.png) නැවත upload කරන්න; App එක ඊළඟ විවෘත කිරීමේදී අලුත් රූපය පෙන්වයි.
+ - banner.png දැන් ‘රයිස් & කරී බත් පාර්සල්’ poster එක සහ බත් පැකට් එක සහිත රූපයකි (1200x560). වෙනත් රූපයක් දැමීමට එම නමින්ම replace කරන්න.
