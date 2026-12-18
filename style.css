@@ -385,3 +385,14 @@ fieldset{border:0;padding:0;margin-left:0;margin-right:0}
 .app-banner{display:block;width:100%;height:auto;border-radius:18px;margin:0 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.14)}
 .admin-wrap .app-banner{max-width:520px;margin-left:auto;margin-right:auto}
 .app-banner[hidden]{display:none}
+
+/* v1.31 compact customer header: banner -> title -> small action chips -> order info */
+.customer-page .app-banner{margin-bottom:10px}
+.customer-heading{padding:10px 12px 12px!important;margin:0 2px 12px!important;border-radius:22px!important}
+.customer-heading .heading-title{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
+.customer-heading h1{font-size:20px!important;margin:0!important;letter-spacing:-.2px}
+.customer-heading .subtitle{font-size:14px}
+.heading-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:9px}
+.heading-actions .contact-phone,.heading-actions .btn-install{margin:0!important;display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-height:36px!important;padding:6px 8px!important;font-size:.74rem!important;line-height:1.1;border-radius:999px!important}
+.heading-actions .btn-install[hidden]{display:none!important}
+.customer-heading .reminder-note{margin:8px auto 0;max-width:none;font-size:.8rem}

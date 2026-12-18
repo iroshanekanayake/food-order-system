@@ -18,7 +18,7 @@ async function sha256(value) {
 function note(text) { const el = $("reminderNote"); if (!el) return; el.textContent = text; el.hidden = !text; }
 function setActiveUi() {
   const b = $("enableRemindersButton"); if (!b) return;
-  b.textContent = "✅ මතක් කිරීම් සක්‍රියයි"; b.disabled = true; b.hidden = false;
+  b.textContent = "✅ මතක් කිරීම්"; b.disabled = true; b.hidden = false;
 }
 
 // Called after an order is saved, so this phone is not reminded again for a date it already ordered.
