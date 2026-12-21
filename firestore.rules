@@ -98,11 +98,30 @@ service cloud.firestore {
       // No-login edition: public read/delete is retained for the current admin page.
       // Anyone who knows the site can potentially view or delete orders.
       allow read, delete: if true;
-      // Payment status can be toggled by the existing no-login Management page.
-      // Only these two payment fields may be changed; order details remain immutable.
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentStatus', 'paymentUpdatedAt'])
-        && request.resource.data.paymentStatus in ['paid', 'unpaid']
-        && request.resource.data.paymentUpdatedAt == request.time;
+      allow update: if false;
+    }
+
+    // Payment records: one document per order (same id as the order). Written by the Admin app.
+    // No-login edition: public read/write is retained, like orders. See README_SI.txt.
+    match /payments/{orderId} {
+      allow read: if true;
+      allow create, update: if
+        request.resource.data.keys().hasAll(['orderDate', 'name', 'phone', 'due', 'paid', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['orderDate', 'name', 'phone', 'due', 'paid', 'updatedAt'])
+        && request.resource.data.orderDate is string
+        && request.resource.data.orderDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 10
+        && request.resource.data.due is number && request.resource.data.due >= 0
+        && request.resource.data.paid is number
+        && request.resource.data.paid > 0
+        && request.resource.data.paid <= 1000000
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/orders/$(orderId));
+      allow delete: if true;
     }
 
     // Reminder status written only by the server (GitHub Action); the Admin app reads it.
