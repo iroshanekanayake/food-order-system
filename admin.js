@@ -1,9 +1,10 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getFirestore, doc, getDoc, setDoc, collection, query, where,
-  onSnapshot, deleteDoc, serverTimestamp, writeBatch
+  onSnapshot, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { openPayments } from "./payments.js";
 
 const $ = id => document.getElementById(id);
 function renderReminderStatus(data) {
@@ -82,26 +83,20 @@ function setRadioValue(name, value) {
 function updateStats() {
   $("totalPeople").textContent = orders.length;
   $("totalMeals").textContent = orders.reduce((sum, order) => sum + Number(order.quantity || 0), 0);
-  const collected = orders.reduce((sum, order) => sum + paidFor(order.id), 0);
-  const pending = orders.reduce((sum, order) => sum + balanceOf(order), 0);
-  $("todayCollected").textContent = fmtMoney(collected);
-  $("todayPending").textContent = fmtMoney(pending);
-  $("todayPendingNote").textContent = pending > 0 ? `රු. · ${orders.filter(o => balanceOf(o) > 0).length} දෙනෙක්` : "රු. · සියල්ල ගෙවා ඇත ✓";
 }
 function renderOrders() {
   const search = $("searchInput").value.trim().toLocaleLowerCase("si-LK");
   const filtered = orders.filter(order => `${order.name || ""} ${order.phone || ""}`.toLocaleLowerCase("si-LK").includes(search));
   $("ordersBody").innerHTML = filtered.length ? filtered.map((order, index) => `
-    <tr><td>${index + 1}</td><td>${escapeHtml(order.name)}</td><td>${escapeHtml(order.phone || "—")}</td><td>${order.mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය"}</td><td>${Number(order.quantity)}</td><td>${Number(order.totalPrice || 0).toLocaleString("en-LK")}</td><td>${payCell(order)}</td>
+    <tr><td>${index + 1}</td><td>${escapeHtml(order.name)}</td><td>${escapeHtml(order.phone || "—")}</td><td>${order.mealType === "egg" ? "බිත්තර" : "සාමාන්‍ය"}</td><td>${Number(order.quantity)}</td><td>${Number(order.totalPrice || 0).toLocaleString("en-LK")}</td>
     <td class="no-print"><button class="btn row-delete" type="button" data-delete="${escapeHtml(order.id)}">මකන්න</button></td></tr>`).join("")
-    : `<tr><td colspan="8" class="empty-cell">ඇණවුම් හමු නොවීය.</td></tr>`;
+    : `<tr><td colspan="7" class="empty-cell">ඇණවුම් හමු නොවීය.</td></tr>`;
   $("ordersBody").querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => removeOrder(button.dataset.delete)));
   updateStats();
 }
 async function removeOrder(id) {
-  const hadPayment = paidFor(id) > 0;
-  if (!confirm(hadPayment ? "මෙම ඇණවුමට ගෙවීමක් සටහන් වී ඇත. ඇණවුම සහ ගෙවීම් සටහන දෙකම මකා දැමීමට අවශ්‍යද?" : "මෙම ඇණවුම මකා දැමීමට අවශ්‍යද?")) return;
-  try { await deleteDoc(doc(db, "orders", id)); if (payments.has(id)) await deleteDoc(doc(db, "payments", id)).catch(() => {}); message("ඇණවුම මකා දැමුවා."); }
+  if (!confirm("මෙම ඇණවුම මකා දැමීමට අවශ්‍යද?")) return;
+  try { await deleteDoc(doc(db, "orders", id)); deleteDoc(doc(db, "payments", id)).catch(() => {}); message("ඇණවුම මකා දැමුවා."); }
   catch (error) { alert("ඇණවුම මකා දැමීමට නොහැකි වුණා. " + error.message); }
 }
 function scheduleWindowState(settings) {
@@ -220,7 +215,7 @@ async function sha256(value) {
 }
 
 async function refreshAll() {
-  try { await loadSettings(); startLedger(); listenForOrders($("activeDate").value || sriLankaToday()); message("Admin පාලක පිටුව සූදානම්."); }
+  try { await loadSettings(); listenForOrders($("activeDate").value || sriLankaToday()); message("Admin පාලක පිටුව සූදානම්."); }
   catch (error) { console.error(error); message("Dashboard දත්ත ලබාගැනීමට නොහැකි වුණා. Firebase Rules සහ Configuration පරීක්ෂා කරන්න. " + error.message, true); }
 }
 async function downloadOrderImage() {
@@ -446,13 +441,17 @@ setInterval(() => { updateOrderStatus(); checkSriLankaDateRollover(); }, 10000);
 document.querySelectorAll("[data-admin-nav]").forEach(button => button.addEventListener("click", () => {
   document.querySelectorAll("[data-admin-nav]").forEach(item => item.classList.toggle("active", item === button));
   const destination = button.dataset.adminNav;
+  document.body.classList.toggle("show-payments", destination === "payments");
+  document.body.classList.toggle("show-orders", destination === "orders");
+  if (destination === "payments") {
+    openPayments(db, selectedDate || sriLankaToday());
+    window.scrollTo({ top: 0 });
+    return;
+  }
   if (destination === "settings") {
     const panel = $("settingsPanel");
     panel.hidden = !panel.hidden;
     if (!panel.hidden) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-  } else if (destination === "payments") {
-    $("settingsPanel").hidden = true;
-    $("paymentsCard").scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (destination === "orders") {
     $("settingsPanel").hidden = true;
     $("ordersBody").closest(".orders-card").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -461,213 +460,6 @@ document.querySelectorAll("[data-admin-nav]").forEach(button => button.addEventL
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }));
-
-
-// ================= v1.32: Payments ledger =================
-const LEDGER_DAYS = 90;
-const fmtMoney = n => Number(n || 0).toLocaleString("en-LK");
-let ledgerOrders = [], payments = new Map(), ledgerStarted = false, payModalOrderId = null;
-const openDebtors = new Set();
-function shiftDate(value, days) {
-  const [y, m, d] = value.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + days));
-  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
-}
-function paidFor(id) { return Number(payments.get(id)?.paid || 0); }
-function dueOf(order) { return Number(order?.totalPrice || 0); }
-function balanceOf(order) { return Math.max(0, dueOf(order) - paidFor(order.id)); }
-function findOrder(id) { return orders.find(o => o.id === id) || ledgerOrders.find(o => o.id === id); }
-function paymentError(error) {
-  console.error(error);
-  if (error?.code === "permission-denied") alert("ගෙවීම Save කිරීමට නොහැකි වුණා. Firebase Rules (payments) Publish කර නැතිව ඇත. README_SI.txt බලන්න.");
-  else alert("ගෙවීම Save කිරීමට නොහැකි වුණා. " + (error?.message || ""));
-}
-async function setPayment(order, amount) {
-  const paid = Math.round(Number(amount) * 100) / 100;
-  if (!order || !Number.isFinite(paid) || paid < 0 || paid > 1000000) return alert("ගෙවූ මුදල නිවැරදිව ඇතුළත් කරන්න.");
-  try {
-    if (paid === 0) { if (payments.has(order.id)) await deleteDoc(doc(db, "payments", order.id)); return; }
-    await setDoc(doc(db, "payments", order.id), { orderDate: order.orderDate, name: String(order.name || "").slice(0, 60), phone: String(order.phone || "").slice(0, 10), due: dueOf(order), paid, updatedAt: serverTimestamp() });
-  } catch (error) { paymentError(error); }
-}
-function startLedger() {
-  if (ledgerStarted || !db) return;
-  ledgerStarted = true;
-  const from = shiftDate(sriLankaToday(), -LEDGER_DAYS);
-  onSnapshot(query(collection(db, "orders"), where("orderDate", ">=", from)), snap => {
-    ledgerOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderPayments(); renderOrders();
-  }, error => { console.error(error); $("paymentsMessage").textContent = "ඇණවුම් ලබාගැනීමට නොහැකි වුණා: " + error.message; });
-  onSnapshot(query(collection(db, "payments"), where("orderDate", ">=", from)), snap => {
-    payments = new Map(snap.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
-    $("paymentsMessage").textContent = "";
-    renderPayments(); renderOrders();
-  }, error => {
-    console.error(error);
-    $("paymentsMessage").textContent = error.code === "permission-denied" ? "⚠️ ගෙවීම් කියවීමට නොහැක. අලුත් firestore.rules Firebase Console එකේ Publish කරන්න." : "ගෙවීම් ලබාගැනීමට නොහැකි වුණා: " + error.message;
-  });
-}
-function payCell(order) {
-  const due = dueOf(order), paid = paidFor(order.id), id = escapeHtml(order.id);
-  if (paid > 0 && paid >= due) return `<div class="pay-cell"><button class="pay-chip paid" type="button" data-pay-edit="${id}">✓ රු.${fmtMoney(paid)}</button></div>`;
-  if (paid > 0) return `<div class="pay-cell"><button class="pay-chip partial" type="button" data-pay-edit="${id}">රු.${fmtMoney(paid)} / ${fmtMoney(due)}</button></div>`;
-  return `<div class="pay-cell"><button class="pay-chip unpaid" type="button" data-pay-full="${id}">ගෙව්වා ✓</button><button class="pay-edit" type="button" data-pay-edit="${id}" aria-label="මුදල වෙනස් කරන්න">✎</button></div>`;
-}
-function debtGroups() {
-  const map = new Map();
-  for (const order of ledgerOrders) {
-    const bal = balanceOf(order);
-    if (bal <= 0) continue;
-    const key = order.phone || order.normalizedName || order.name || order.id;
-    if (!map.has(key)) map.set(key, { key, name: order.name || "—", phone: order.phone || "", total: 0, items: [] });
-    const g = map.get(key);
-    g.total += bal; g.items.push({ order, bal });
-    if (order.createdAt?.seconds && (!g.latest || order.createdAt.seconds > g.latest)) { g.latest = order.createdAt.seconds; g.name = order.name || g.name; }
-  }
-  const groups = [...map.values()];
-  groups.forEach(g => g.items.sort((a, b) => String(a.order.orderDate).localeCompare(String(b.order.orderDate))));
-  return groups.sort((a, b) => b.total - a.total);
-}
-function whatsappLink(group) {
-  const digits = String(group.phone || "").replace(/\D/g, "");
-  if (!/^07\d{8}$/.test(digits)) return "";
-  const dates = group.items.map(i => i.order.orderDate);
-  const when = dates.length <= 4 ? dates.join(", ") : `දින ${dates.length}ක`;
-  const text = `ආයුබෝවන් ${group.name}, ${when} සඳහා කෑම සල්ලි රු. ${fmtMoney(group.total)} ඉතිරියි. කරුණාකර ගෙවන්න. ස්තූතියි 🙏`;
-  return `https://wa.me/94${digits.slice(1)}?text=${encodeURIComponent(text)}`;
-}
-function renderPayments() {
-  const groups = debtGroups();
-  const total = groups.reduce((s, g) => s + g.total, 0);
-  $("debtTotal").textContent = `රු. ${fmtMoney(total)}`;
-  $("debtPeople").textContent = groups.length;
-  $("debtList").innerHTML = groups.length ? groups.map(g => {
-    const wa = whatsappLink(g), key = escapeHtml(g.key);
-    return `<details class="debtor" data-key="${key}"${openDebtors.has(g.key) ? " open" : ""}>
-      <summary><span class="debtor-name">${escapeHtml(g.name)}</span><span class="debtor-meta">දින ${g.items.length}</span><strong class="debtor-total">රු. ${fmtMoney(g.total)}</strong></summary>
-      <div class="debtor-body">
-        ${g.items.map(({ order, bal }) => `<div class="debt-line"><span>${escapeHtml(order.orderDate)}${paidFor(order.id) > 0 ? ` <small class="muted">(ගෙවූ ${fmtMoney(paidFor(order.id))})</small>` : ""}</span><strong>රු. ${fmtMoney(bal)}</strong><button class="btn btn-soft" type="button" data-debt-pay="${escapeHtml(order.id)}">ගෙව්වා ✓</button></div>`).join("")}
-        <div class="action-row">
-          <button class="btn btn-primary" type="button" data-debt-payall="${key}">සියල්ල ගෙව්වා ✓</button>
-          ${wa ? `<a class="btn btn-soft" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}
-          ${g.phone ? `<a class="btn btn-soft" href="tel:${escapeHtml(g.phone)}">📞 Call</a>` : ""}
-        </div>
-      </div></details>`;
-  }).join("") : `<p class="muted small">🎉 හිඟ මුදල් කිසිවක් නැත.</p>`;
-  const days = new Map();
-  for (const o of ledgerOrders) {
-    const d = days.get(o.orderDate) || { count: 0, due: 0, paid: 0 };
-    d.count += 1; d.due += dueOf(o); d.paid += Math.min(paidFor(o.id), Math.max(dueOf(o), paidFor(o.id))); days.set(o.orderDate, d);
-  }
-  const rows = [...days.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 30);
-  $("dailyBody").innerHTML = rows.length ? rows.map(([date, d]) => {
-    const pending = Math.max(0, d.due - d.paid);
-    return `<tr data-day="${escapeHtml(date)}"><td>${escapeHtml(date)}</td><td>${d.count}</td><td class="ok">${fmtMoney(d.paid)}</td><td class="${pending ? "owed" : "ok"}">${pending ? fmtMoney(pending) : "✓"}</td></tr>`;
-  }).join("") : `<tr><td colspan="4" class="empty-cell">දත්ත නැත.</td></tr>`;
-}
-function openPayModal(id) {
-  const order = findOrder(id); if (!order) return;
-  payModalOrderId = id;
-  $("payModalName").textContent = order.name || "—";
-  $("payModalInfo").textContent = `${order.orderDate} · ගෙවිය යුතු: රු. ${fmtMoney(dueOf(order))}` + (paidFor(id) ? ` · ගෙවා ඇත: රු. ${fmtMoney(paidFor(id))}` : "");
-  $("payAmount").value = paidFor(id) || dueOf(order) || "";
-  $("payOverlay").hidden = false;
-}
-function closePayModal() { $("payOverlay").hidden = true; payModalOrderId = null; }
-async function payAllFor(key) {
-  const g = debtGroups().find(x => x.key === key); if (!g) return;
-  if (!confirm(`${g.name} ගේ දින ${g.items.length}ක හිඟය (රු. ${fmtMoney(g.total)}) සම්පූර්ණයෙන් ගෙව්වා ලෙස සලකුණු කරන්නද?`)) return;
-  try {
-    for (let i = 0; i < g.items.length; i += 10) {
-      const batch = writeBatch(db);
-      g.items.slice(i, i + 10).forEach(({ order }) => batch.set(doc(db, "payments", order.id), { orderDate: order.orderDate, name: String(order.name || "").slice(0, 60), phone: String(order.phone || "").slice(0, 10), due: dueOf(order), paid: dueOf(order), updatedAt: serverTimestamp() }));
-      await batch.commit();
-    }
-  } catch (error) { paymentError(error); }
-}
-async function shareDebts() {
-  const groups = debtGroups();
-  if (!groups.length) return alert("හිඟ මුදල් කිසිවක් නැත.");
-  const total = groups.reduce((s, g) => s + g.total, 0);
-  const text = `කෑම සල්ලි හිඟ ලැයිස්තුව (${sriLankaToday()})\n\n` + groups.map((g, i) => `${i + 1}. ${g.name} – රු. ${fmtMoney(g.total)} (දින ${g.items.length})`).join("\n") + `\n\nමුළු හිඟය: රු. ${fmtMoney(total)}`;
-  if (navigator.share) { try { await navigator.share({ title: "හිඟ ලැයිස්තුව", text }); return; } catch (e) { if (e.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(text); alert("හිඟ ලැයිස්තුව Copy කළා."); } catch { prompt("Copy කරන්න:", text); }
-}
-$("ordersBody").addEventListener("click", e => {
-  const full = e.target.closest("[data-pay-full]"), edit = e.target.closest("[data-pay-edit]");
-  if (full) { const o = findOrder(full.dataset.payFull); if (o) { if (dueOf(o) <= 0) openPayModal(o.id); else setPayment(o, dueOf(o)); } }
-  else if (edit) openPayModal(edit.dataset.payEdit);
-});
-$("debtList").addEventListener("click", e => {
-  const one = e.target.closest("[data-debt-pay]"), all = e.target.closest("[data-debt-payall]");
-  if (one) { const o = findOrder(one.dataset.debtPay); if (o) setPayment(o, dueOf(o)); }
-  else if (all) payAllFor(all.dataset.debtPayall);
-});
-$("debtList").addEventListener("toggle", e => {
-  const key = e.target?.dataset?.key; if (key === undefined) return;
-  if (e.target.open) openDebtors.add(key); else openDebtors.delete(key);
-}, true);
-$("dailyBody").addEventListener("click", e => {
-  const row = e.target.closest("[data-day]"); if (!row) return;
-  $("activeDate").value = row.dataset.day; listenForOrders(row.dataset.day);
-  $("ordersBody").closest(".orders-card").scrollIntoView({ behavior: "smooth", block: "start" });
-});
-$("shareDebtsButton").addEventListener("click", shareDebts);
-$("payFullButton").addEventListener("click", async () => { const o = findOrder(payModalOrderId); if (!o) return; await setPayment(o, dueOf(o)); closePayModal(); });
-$("paySaveButton").addEventListener("click", async () => { const o = findOrder(payModalOrderId); if (!o) return; const v = $("payAmount").value; if (v === "") return alert("ගෙවූ මුදල ඇතුළත් කරන්න."); await setPayment(o, v); closePayModal(); });
-$("payClearButton").addEventListener("click", async () => { const o = findOrder(payModalOrderId); if (!o) return; await setPayment(o, 0); closePayModal(); });
-$("payCloseButton").addEventListener("click", closePayModal);
-$("payOverlay").addEventListener("click", e => { if (e.target === $("payOverlay")) closePayModal(); });
-
-// ================= v1.32: PIN screen lock =================
-const PIN_KEY = "foodOrderAdminPinHash", UNLOCK_KEY = "foodOrderAdminUnlocked";
-const storedPin = () => { try { return localStorage.getItem(PIN_KEY) || ""; } catch { return ""; } };
-const pinHash = pin => sha256(`food-order-admin-pin|${pin}`);
-function refreshPinUi() {
-  const has = Boolean(storedPin());
-  $("pinStatus").textContent = has ? "✅ PIN Lock සක්‍රියයි. App එක නැවත විවෘත කරන විට PIN ඉල්ලයි." : "PIN Lock සකසා නැත. PIN එකක් දැමුවොත් App එක විවෘත කරන විට ඉල්ලයි.";
-  $("pinCurrentRow").hidden = !has; $("removePinButton").hidden = !has; $("lockNowButton").hidden = !has;
-}
-function lockNow() {
-  if (!storedPin()) return;
-  try { sessionStorage.removeItem(UNLOCK_KEY); } catch (_) {}
-  document.documentElement.classList.add("locked");
-  $("lockInput").value = ""; $("lockError").hidden = true; setTimeout(() => $("lockInput").focus(), 50);
-}
-async function tryUnlock() {
-  const pin = $("lockInput").value.trim();
-  if (pin && await pinHash(pin) === storedPin()) {
-    try { sessionStorage.setItem(UNLOCK_KEY, "1"); } catch (_) {}
-    document.documentElement.classList.remove("locked"); $("lockInput").value = ""; $("lockError").hidden = true;
-  } else { $("lockError").hidden = false; $("lockInput").value = ""; }
-}
-async function verifyCurrentPin() {
-  if (!storedPin()) return true;
-  if (await pinHash($("pinCurrent").value.trim()) === storedPin()) return true;
-  alert("වත්මන් PIN එක වැරදියි."); return false;
-}
-$("savePinButton").addEventListener("click", async () => {
-  const next = $("pinNew").value.trim();
-  if (!/^\d{4,8}$/.test(next)) return alert("PIN එක ඉලක්කම් 4ත් 8ත් අතර විය යුතුයි.");
-  if (!(await verifyCurrentPin())) return;
-  try { localStorage.setItem(PIN_KEY, await pinHash(next)); sessionStorage.setItem(UNLOCK_KEY, "1"); } catch (_) { return alert("PIN සුරැකීමට නොහැකි වුණා."); }
-  $("pinNew").value = ""; $("pinCurrent").value = ""; refreshPinUi(); alert("PIN Lock සක්‍රිය කළා.");
-});
-$("removePinButton").addEventListener("click", async () => {
-  if (!(await verifyCurrentPin())) return;
-  try { localStorage.removeItem(PIN_KEY); } catch (_) {}
-  $("pinCurrent").value = ""; document.documentElement.classList.remove("locked"); refreshPinUi(); alert("PIN Lock ඉවත් කළා.");
-});
-$("lockNowButton").addEventListener("click", lockNow);
-$("lockButton").addEventListener("click", tryUnlock);
-$("lockInput").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
-let hiddenAt = 0;
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) hiddenAt = Date.now();
-  else if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) lockNow();
-});
-refreshPinUi();
-if (document.documentElement.classList.contains("locked")) setTimeout(() => $("lockInput").focus(), 200);
 
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) message("firebase-config.js තුළ Firebase Configuration එක පරීක්ෂා කරන්න.", true);
 else { try { const app = initializeApp(firebaseConfig); db = getFirestore(app); listenReminderStatus(); refreshAll().then(() => handleNotificationDownloadRequest()); prepareClosingNotifications(); } catch (error) { console.error(error); message("Firebase වෙත සම්බන්ධ වීමට නොහැකි වුණා: " + error.message, true); } }

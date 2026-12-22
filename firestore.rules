@@ -55,6 +55,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Payment display options set in the Admin app.
+    match /settings/payments {
+      allow read: if true;
+      allow create, update: if
+        request.resource.data.keys().hasOnly(['showToCustomer', 'arrearsFrom', 'updatedAt'])
+        && request.resource.data.showToCustomer is bool
+        && request.resource.data.arrearsFrom is string
+        && request.resource.data.updatedAt == request.time;
+    }
+
     match /orders/{orderId} {
       allow create: if
         request.resource.data.keys().hasAll([
@@ -101,27 +111,16 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // Payment records: one document per order (same id as the order). Written by the Admin app.
-    // No-login edition: public read/write is retained, like orders. See README_SI.txt.
+    // Payment marks (no-login edition: anyone who knows the site could change these).
     match /payments/{orderId} {
-      allow read: if true;
+      allow read, delete: if true;
       allow create, update: if
-        request.resource.data.keys().hasAll(['orderDate', 'name', 'phone', 'due', 'paid', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['orderDate', 'name', 'phone', 'due', 'paid', 'updatedAt'])
-        && request.resource.data.orderDate is string
-        && request.resource.data.orderDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 1
-        && request.resource.data.name.size() <= 60
-        && request.resource.data.phone is string
-        && request.resource.data.phone.size() <= 10
-        && request.resource.data.due is number && request.resource.data.due >= 0
-        && request.resource.data.paid is number
-        && request.resource.data.paid > 0
-        && request.resource.data.paid <= 1000000
-        && request.resource.data.updatedAt == request.time
-        && exists(/databases/$(database)/documents/orders/$(orderId));
-      allow delete: if true;
+        request.resource.data.keys().hasAll(['orderDate', 'paid', 'amount', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['orderDate', 'paid', 'amount', 'updatedAt'])
+        && request.resource.data.paid is bool
+        && request.resource.data.amount is number
+        && request.resource.data.orderDate == get(/databases/$(database)/documents/orders/$(orderId)).data.orderDate
+        && request.resource.data.updatedAt == request.time;
     }
 
     // Reminder status written only by the server (GitHub Action); the Admin app reads it.

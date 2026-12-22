@@ -16,7 +16,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
   <style>html.booting body{visibility:hidden}html.booting{background:#F4F8F5}</style>
-  <script>try{if(localStorage.getItem('foodOrderAdminPinHash')&&sessionStorage.getItem('foodOrderAdminUnlocked')!=='1')document.documentElement.classList.add('locked')}catch(e){}</script>
   <script>
     (function () {
       var root = document.documentElement;
@@ -104,19 +103,6 @@
             </div>
           </div>
         </div>
-        <div class="settings-feature pin-feature">
-          <h3>🔒 Admin PIN Lock</h3>
-          <p class="muted small" id="pinStatus">PIN Lock සකසා නැත.</p>
-          <div id="pinCurrentRow" hidden><label for="pinCurrent">වත්මන් PIN</label><input id="pinCurrent" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
-          <label for="pinNew">නව PIN (ඉලක්කම් 4 - 8)</label>
-          <input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="උදා: 4821">
-          <div class="action-row">
-            <button class="btn btn-primary" id="savePinButton" type="button">PIN Save කරන්න</button>
-            <button class="btn btn-soft" id="lockNowButton" type="button" hidden>දැන් Lock කරන්න</button>
-            <button class="btn btn-warning" id="removePinButton" type="button" hidden>PIN ඉවත් කරන්න</button>
-          </div>
-          <small class="muted">මෙය මෙම දුරකථනයේ App එක විවෘත කිරීමේ Screen Lock එකක් පමණයි (පසුබිමේ විනාඩි 5කට වඩා තිබූ විට නැවත Lock වේ). PIN අමතක වූවොත් Chrome Site data clear කරන්න.</small>
-        </div>
         <p class="muted small">Save කළ පසු ආරම්භක වේලාවට Orders ස්වයංක්‍රීයව විවෘත වී අවසන් වේලාවට වසා දමයි. කාලසටහන අක්‍රිය කළහොත් Orders භාරගන්නේ නැහැ.</p>
         <div class="action-row">
           <button class="btn btn-primary" id="saveSettingsButton" type="button">සැකසුම් Save කරන්න</button>
@@ -146,33 +132,18 @@
         <p class="muted small">හවස 8.00ට සහ ඇණවුම් අවසන් වීමට විනාඩි 30කට පෙර ස්වයංක්‍රීයව යවයි. GitHub Actions run එකකින් පසු මෙම තොරතුරු යාවත්කාලීන වේ.</p>
       </section>
 
+      <section class="card payments-view">
+        <h2>💰 ගෙවීම්</h2>
+        <label class="switch-label"><input id="payShowCustomer" type="checkbox" checked><span>Customer App එකේ ගෙවීම් තත්ත්වය පෙන්වන්න</span></label>
+        <label for="payFrom">හිඟ මුදල් ගණන් කරන්නේ මේ දිනයේ සිට</label><input id="payFrom" type="date">
+        <label for="payDate">දිනය</label><input id="payDate" type="date">
+        <div class="pay-totals"><div>මේ දිනයේ බිල<strong id="payTotal"></strong></div><div>පරණ හිඟ<strong id="payGot"></strong></div><div>ලැබිය යුතු<strong id="payDue"></strong></div></div>
+        <div id="payList"></div>
+      </section>
+
       <section class="stats-grid">
         <article class="stat-card"><span>මුළු ඇණවුම්</span><strong id="totalPeople">0</strong><small>පුද්ගලයන්</small></article>
         <article class="stat-card stat-green"><span>මුළු කෑම ප්‍රමාණය</span><strong id="totalMeals">0</strong><small>කෑම පැකට්</small></article>
-        <article class="stat-card stat-money"><span>💰 ලැබුණු මුදල</span><strong id="todayCollected">0</strong><small>රු. (තෝරාගත් දිනය)</small></article>
-        <article class="stat-card stat-owed"><span>⏳ හිඟ මුදල</span><strong id="todayPending">0</strong><small id="todayPendingNote">රු. (තෝරාගත් දිනය)</small></article>
-      </section>
-
-      <section class="card payments-card" id="paymentsCard">
-        <div class="section-heading">
-          <div><h2>💰 ගෙවීම් සහ හිඟ මුදල්</h2><p class="muted" id="paymentsRange">අවසාන දින 90 ඇණවුම් අනුව</p></div>
-          <div class="action-row compact"><button class="btn btn-soft" id="shareDebtsButton" type="button">📤 හිඟ ලැයිස්තුව Share</button></div>
-        </div>
-        <div class="debt-summary">
-          <div><span>මුළු හිඟ මුදල</span><strong id="debtTotal">රු. 0</strong></div>
-          <div><span>හිඟ ඇති අය</span><strong id="debtPeople">0</strong></div>
-        </div>
-        <p class="muted small" id="paymentsMessage" aria-live="polite"></p>
-        <h3 class="sub-title">හිඟ ඇති අය</h3>
-        <div id="debtList" class="debt-list"><p class="muted small">ලබාගනිමින්...</p></div>
-        <h3 class="sub-title">දිනපතා සාරාංශය</h3>
-        <p class="muted small" style="margin-top:0">දිනයක් ඔබන්න, එම දිනයේ ඇණවුම් පහළින් විවෘත වේ.</p>
-        <div class="table-wrap">
-          <table class="daily-table">
-            <thead><tr><th>දිනය</th><th>ඇණවුම්</th><th>ලැබුණු</th><th>හිඟ</th></tr></thead>
-            <tbody id="dailyBody"><tr><td colspan="4" class="empty-cell">දත්ත නැත.</td></tr></tbody>
-          </table>
-        </div>
       </section>
 
       <section class="card orders-card">
@@ -201,36 +172,21 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>නම</th><th>දුරකථන අංකය</th><th>වර්ගය</th><th>ප්‍රමාණය</th><th>මුදල (රු.)</th><th>ගෙවීම</th><th class="no-print">ක්‍රියා</th></tr></thead>
-            <tbody id="ordersBody"><tr><td colspan="8" class="empty-cell">ඇණවුම් තවම නැත.</td></tr></tbody>
+            <thead><tr><th>#</th><th>නම</th><th>දුරකථන අංකය</th><th>වර්ගය</th><th>ප්‍රමාණය</th><th>මුදල (රු.)</th><th class="no-print">ක්‍රියා</th></tr></thead>
+            <tbody id="ordersBody"><tr><td colspan="7" class="empty-cell">ඇණවුම් තවම නැත.</td></tr></tbody>
           </table>
         </div>
         <p class="muted small" id="listMessage" aria-live="polite"></p>
       </section>
     </div>
-    <footer class="admin-footer">Food Order System · Version 1.32</footer>
+    <footer class="admin-footer">Food Order System · Version 1.34</footer>
     <nav class="admin-bottom-nav" aria-label="ප්‍රධාන මෙනුව">
       <button type="button" class="active" data-admin-nav="home"><span>⌂</span><small>Home</small></button>
       <button type="button" data-admin-nav="orders"><span>▤</span><small>Orders</small></button>
-      <button type="button" data-admin-nav="payments"><span>💰</span><small>Payments</small></button>
+      <button type="button" data-admin-nav="payments"><span>💰</span><small>ගෙවීම්</small></button>
       <button type="button" data-admin-nav="settings"><span>⚙</span><small>Settings</small></button>
     </nav>
   </main>
-  <div class="update-overlay" id="payOverlay" hidden><div class="update-dialog pay-dialog">
-    <h2 id="payModalName">—</h2>
-    <p id="payModalInfo" class="muted"></p>
-    <label for="payAmount">ගෙවූ මුදල (රු.)</label>
-    <input id="payAmount" type="number" min="0" step="1" inputmode="decimal">
-    <div class="action-row"><button class="btn btn-primary" id="payFullButton" type="button">සම්පූර්ණ මුදල ගෙව්වා ✓</button></div>
-    <div class="action-row"><button class="btn btn-soft" id="paySaveButton" type="button">මෙම මුදල Save කරන්න</button><button class="btn btn-warning" id="payClearButton" type="button">ගෙවීම ඉවත් කරන්න</button></div>
-    <div class="action-row"><button class="btn btn-soft" id="payCloseButton" type="button">වසන්න</button></div>
-  </div></div>
-  <div class="update-overlay lock-screen" id="lockScreen" role="dialog" aria-modal="true"><div class="update-dialog">
-    <div class="update-icon">🔒</div><h2>Admin PIN ඇතුළත් කරන්න</h2>
-    <input id="lockInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" class="lock-input">
-    <p id="lockError" class="muted small" hidden>⚠️ PIN එක වැරදියි.</p>
-    <div class="action-row"><button class="btn btn-primary" id="lockButton" type="button">Unlock</button></div>
-  </div></div>
   <div class="update-overlay" id="updateOverlay" hidden><div class="update-dialog"><div class="update-icon">⬆️</div><h2>අලුත් Update එකක් තිබේ!</h2><p>Food Order Management App එකේ අලුත් සංස්කරණයක් සූදානම්. දැන් Update කරන්නද?</p><div class="action-row"><button class="btn btn-primary" id="applyUpdateButton" type="button">දැන් Update කරන්න</button><button class="btn btn-soft" id="laterUpdateButton" type="button">පසුව</button></div></div></div>
   <script type="module" src="./admin.js"></script>
   <script src="./pwa.js" defer></script>
