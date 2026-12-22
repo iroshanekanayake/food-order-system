@@ -1,12 +1,11 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, onSnapshot, setDoc, serverTimestamp, collection, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, onSnapshot, setDoc, serverTimestamp, collection, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { initReminders, markOrdered } from "./customer-push.js";
 
 const $ = id => document.getElementById(id);
 const form = $("orderForm"), submitButton = $("submitButton");
 let dateChosenByUser = false;
-let prevKey = null, prevStops = [], prevRows = [], prevPaid = new Map(), prevPaidStop = null, prevDate = "";
 let db, activeOrder = null, unsubscribeOrder = null, unsubscribePublicOrders = null, publicOrdersDate = null, pendingOrder = null, customerOrderBlob = null;
 function showMessage(text, type = "success") {
   const box = $("formMessage"); box.textContent = text;
@@ -73,7 +72,6 @@ function updateCustomerDateRange() {
   input.min = minimum;
   if (!dateChosenByUser || !input.value || input.value < minimum) input.value = publicBoardDate(activeOrder || {});
   listenForPublicOrders(selectedOrderDate());
-  updatePreviousBoard();
   $("orderDate").textContent = activeOrder ? `ඇණවුම් දිනය: ${formatDate(selectedOrderDate())}` : "කරුණාකර පසුව නැවත බලන්න.";
 }
 function to12Hour(value) {
@@ -176,41 +174,6 @@ async function renderPublicOrders(rows, date) {
     if (image.dataset.objectUrl) URL.revokeObjectURL(image.dataset.objectUrl);
     image.src = url; image.dataset.objectUrl = url;
   }
-}
-function renderPrevious() {
-  $("prevList").replaceChildren(...prevRows.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "", "si")).map((order, i) => {
-    const pay = prevPaid.get(order.id), ok = pay?.paid === true && pay.amount === Number(order.totalPrice || 0);
-    const row = document.createElement("div"); row.className = `prev-row${ok ? " is-paid" : ""}`;
-    const name = document.createElement("span"); name.textContent = `${i + 1}. ${order.name} (රු. ${Number(order.totalPrice || 0).toLocaleString("en-LK")})`;
-    const status = document.createElement("strong"); status.textContent = ok ? "✓ ගෙවා ඇත" : "✕ ගෙවා නැත";
-    row.append(name, status); return row;
-  }));
-}
-// Previous order day: visible only from today's opening time until today's closing time.
-function updatePreviousBoard() {
-  const today = sriLankaToday();
-  const show = Boolean(db && activeOrder) && withinHours(activeOrder);
-  $("prevBoard").hidden = !show || !prevRows.length;
-  const key = show ? today : null;
-  if (key === prevKey) return;
-  prevKey = key;
-  prevStops.forEach(stop => stop()); prevStops = []; prevPaidStop?.(); prevPaidStop = null;
-  prevRows = []; prevPaid = new Map(); prevDate = "";
-  if (!key) return;
-  prevStops = [onSnapshot(query(collection(db, "orders"), where("orderDate", "<", today), orderBy("orderDate", "desc"), limit(100)), snapshot => {
-    const all = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-    const date = all[0]?.orderDate || "";
-    prevRows = all.filter(order => order.orderDate === date);
-    if (date !== prevDate) {
-      prevDate = date; prevPaidStop?.(); prevPaid = new Map();
-      $("prevDate").textContent = `දිනය: ${formatDate(date)}`;
-      prevPaidStop = date ? onSnapshot(query(collection(db, "payments"), where("orderDate", "==", date)), snap => {
-        prevPaid = new Map(snap.docs.map(item => [item.id, item.data()])); renderPrevious();
-      }, console.error) : null;
-    }
-    $("prevBoard").hidden = !prevRows.length;
-    renderPrevious();
-  }, console.error)];
 }
 function listenForPublicOrders(date) {
   if (!db || !date || publicOrdersDate === date) return;

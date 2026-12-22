@@ -397,16 +397,46 @@ fieldset{border:0;padding:0;margin-left:0;margin-right:0}
 .heading-actions .btn-install[hidden]{display:none!important}
 .customer-heading .reminder-note{margin:8px auto 0;max-width:none;font-size:.8rem}
 
-/* Payments */
-.admin-page .admin-bottom-nav{grid-template-columns:repeat(4,1fr)}
-.payments-view,.admin-page:not(.show-orders) .manual-order-card{display:none}
-.show-payments #dashboard>:not(.payments-view){display:none!important}
-.show-payments .payments-view{display:block}
-.pay-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:center;font-size:12px}
-.pay-totals strong{display:block;font-size:15px}
-.pay-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.3)}
-.pay-row small{display:block;color:#c0303b}
-.pay-row.is-paid small{color:#16834a}
-.prev-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.3)}
-.prev-row strong{color:#c0303b;white-space:nowrap}
-.prev-row.is-paid strong{color:#16834a}
+/* ===== v1.32 Payments + PIN lock ===== */
+.admin-bottom-nav{grid-template-columns:repeat(4,1fr)!important}
+.stat-money strong{color:var(--inc)}
+.stat-owed strong{color:var(--exp)}
+.pay-chip{border:0;border-radius:12px;padding:8px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:"Noto Sans Sinhala",Inter,sans-serif}
+.pay-chip.unpaid{background:var(--expbg);color:var(--exp);border:1px dashed var(--exp)}
+.pay-chip.paid{background:var(--incbg);color:var(--inc)}
+.pay-chip.partial{background:#FFF1CC;color:#7A5200}
+.pay-edit{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 9px;margin-left:5px;cursor:pointer;font-size:13px}
+td .pay-cell{display:flex;align-items:center;gap:2px;justify-content:flex-start}
+.debt-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.debt-summary>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:4px}
+.debt-summary span{font-size:12px;color:var(--mut);font-family:"Noto Sans Sinhala",sans-serif}
+.debt-summary strong{font-size:26px;line-height:1.1;color:var(--exp)}
+.sub-title{font-family:"Noto Sans Sinhala",sans-serif;font-size:16px;margin:18px 0 10px}
+.debt-list{display:grid;gap:10px}
+.debtor{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.debtor summary{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;list-style:none}
+.debtor summary::-webkit-details-marker{display:none}
+.debtor-name{font-weight:800;font-family:"Noto Sans Sinhala",sans-serif;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.debtor-meta{font-size:11px;color:var(--mut);font-family:"Noto Sans Sinhala",sans-serif}
+.debtor-total{color:var(--exp);font-size:16px;white-space:nowrap}
+.debtor-body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.debt-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.debt-line .btn{min-height:36px!important;padding:6px 12px!important;font-size:12px}
+.debtor-body .action-row .btn,.debtor-body .action-row a.btn{flex:1;min-width:120px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.daily-table td:nth-child(2){font-family:inherit;font-weight:500}
+.daily-table td:last-child,.daily-table th:last-child{text-align:right}
+.daily-table tr[data-day]{cursor:pointer}
+.daily-table .owed{color:var(--exp);font-weight:800}
+.daily-table .ok{color:var(--inc);font-weight:800}
+.pay-dialog{text-align:left}
+.pay-dialog h2{margin-bottom:4px}
+.pay-dialog input{width:100%;padding:12px;margin:6px 0 4px;font-size:18px;font-weight:700}
+.pay-dialog .action-row .btn{flex:1}
+.pin-feature{display:grid;gap:8px}
+.pin-feature input{padding:11px;width:100%}
+.lock-screen{background:var(--bg)!important;z-index:10000;display:none}
+html.locked .lock-screen{display:grid}
+html.locked .admin-wrap,html.locked .admin-bottom-nav,html.locked #payOverlay,html.locked #updateOverlay{display:none!important}
+.lock-input{width:100%;text-align:center;font-size:26px;letter-spacing:8px;padding:12px;margin:8px 0}
+@media(max-width:560px){.admin-bottom-nav button small{font-size:10px}.debtor-body .action-row .btn,.debtor-body .action-row a.btn{min-width:0}}
