@@ -101,6 +101,29 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Payment records (collection payRecords): one document per order (same id as the order). Written by the Admin app.
+    // No-login edition: public read/write is retained, like orders. See README_SI.txt.
+    match /payRecords/{orderId} {
+      allow read: if true;
+      allow create, update: if
+        request.resource.data.keys().hasAll(['orderDate', 'name', 'phone', 'due', 'paid', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['orderDate', 'name', 'phone', 'due', 'paid', 'updatedAt'])
+        && request.resource.data.orderDate is string
+        && request.resource.data.orderDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 10
+        && request.resource.data.due is number && request.resource.data.due >= 0
+        && request.resource.data.paid is number
+        && request.resource.data.paid > 0
+        && request.resource.data.paid <= 1000000
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/orders/$(orderId));
+      allow delete: if true;
+    }
+
     // Reminder status written only by the server (GitHub Action); the Admin app reads it.
     match /pushState/{docId} {
       allow read: if true;

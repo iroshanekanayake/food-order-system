@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, onSnapshot, setDoc, serverTimestamp, collection, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocFromServer, onSnapshot, setDoc, serverTimestamp, collection, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { initReminders, markOrdered } from "./customer-push.js";
 
@@ -32,7 +32,7 @@ function publicBoardDate(order) {
   const today = sriLankaToday();
   const opening = toMinutes(order?.openingTime || "07:00");
   // Default to yesterday before today's opening; the customer may choose yesterday or any later date.
-  const earliest = order?.date && order.date < today ? order.date : (order?.previousDate || previousSriLankaDate(today));
+  const earliest = previousSriLankaDate(today);
   return opening >= 0 && sriLankaMinutesNow() < opening ? earliest : today;
 }
 function previousSriLankaDate(value) {
@@ -68,7 +68,7 @@ function updateCustomerDateRange() {
   $("foodDate").value = formatDate(tomorrowDate());
   const input = $("customerOrderDate");
   const today = sriLankaToday();
-  const minimum = activeOrder?.date && activeOrder.date < today ? activeOrder.date : (activeOrder?.previousDate || previousSriLankaDate(today));
+  const minimum = previousSriLankaDate(today);
   input.min = minimum;
   if (!dateChosenByUser || !input.value || input.value < minimum) input.value = publicBoardDate(activeOrder || {});
   listenForPublicOrders(selectedOrderDate());
@@ -229,25 +229,39 @@ async function showCustomerOrder(order) {
   $("confirmPanel").hidden = true;
   $("customerOrderResult").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+const withTimeout = (promise, ms) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(Object.assign(new Error("timeout"), { code: "client-timeout" })), ms);
+  promise.then(v => { clearTimeout(timer); resolve(v); }, e => { clearTimeout(timer); reject(e); });
+});
+// After a failed / slow send: ask the server whether the order is really there, and explain honestly.
+async function explainFailure(order, error) {
+  let saved = null;
+  try { const snap = await withTimeout(getDocFromServer(doc(db, "orders", order.id)), 8000); saved = snap.exists() ? snap.data() : false; } catch (_) { saved = null; }
+  if (saved && Number(saved.quantity) === order.quantity && saved.mealType === order.mealType) return null; // already on the server
+  if (saved) return `මෙම නම සහ දුරකථන අංකයෙන් මෙම දිනයට ඇණවුමක් (කෑම ${saved.quantity}ක්) දැනටමත් ලැබී තිබෙනවා. එය වෙනස් කිරීමට Admin අමතන්න.`;
+  if (error?.code === "permission-denied") return "ඇණවුම භාරගැනීමට නොහැකි වුණා (ඇණවුම් වේලාව අවසන් වීම හෝ මිල වෙනස් වීම විය හැක). පිටුව Refresh කර නැවත උත්සාහ කරන්න.";
+  return "Internet සම්බන්ධතාව දුර්වලයි, ඇණවුම තවම තහවුරු වී නැහැ ⚠️. ඉක්මනින් නැවත 'ඔව්, ඇණවුම තහවුරු කරන්න' ඔබන්න (දෙවරක් ඇණවුම් නොවේ).";
+}
 async function confirmOrder() {
   if (!pendingOrder || !canOrderNow()) { hideConfirmation(); showMessage("දැන් ඇණවුම් භාරගන්නේ නැහැ. " + (activeOrder ? orderWindowText(activeOrder) : ""), "error"); return; }
   if (!navigator.onLine) { showMessage("Internet සම්බන්ධතාව නැහැ. සම්බන්ධ වූ පසු නැවත තහවුරු කරන්න.", "error"); return; }
   const order = pendingOrder;
   $("confirmOrderButton").disabled = true; $("confirmOrderButton").textContent = "යවමින්...";
+  showMessage("ඇණවුම යවමින් පවතී... කරුණාකර රැඳී සිටින්න.");
   try {
-    const ref = doc(db, "orders", order.id);
-    await setDoc(ref, {
-      name: order.name, normalizedName: order.normalizedName, phone: order.phone, quantity: order.quantity,
-      mealType: order.mealType, unitPrice: order.unitPrice, totalPrice: order.totalPrice,
-      orderDate: order.orderDate, createdAt: serverTimestamp()
-    });
+    let problem = null; // null = the order is safely on the server
+    try {
+      await withTimeout(setDoc(doc(db, "orders", order.id), {
+        name: order.name, normalizedName: order.normalizedName, phone: order.phone, quantity: order.quantity,
+        mealType: order.mealType, unitPrice: order.unitPrice, totalPrice: order.totalPrice,
+        orderDate: order.orderDate, createdAt: serverTimestamp()
+      }), 20000);
+    } catch (error) { console.error(error); problem = await explainFailure(order, error); }
+    if (problem) { showMessage(problem, "error"); return; }
     markOrdered(order.orderDate);
     showMessage("ඔබගේ ඇණවුම සාර්ථකව ලැබුණා! ස්තූතියි.");
-    await showCustomerOrder({ ...order, title: activeOrder.title });
-  } catch (error) {
-    console.error(error);
-    if (error.code === "permission-denied" || error.code === "already-exists") showMessage("මෙම නම සහ දුරකථන අංකයෙන් අද ඇණවුමක් දැනටමත් ලැබී තිබෙනවා. දෙවැනි ඇණවුමක් යැවිය නොහැක.", "error");
-    else showMessage("ඇණවුම යැවීමට හෝ රූපය සෑදීමට නොහැකි වුණා. Internet සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.", "error");
+    try { await showCustomerOrder({ ...order, title: activeOrder.title }); }
+    catch (error) { console.error(error); showMessage("ඔබගේ ඇණවුම ලැබී Save වී ඇත ✓ (ඇණවුම් රූපය සෑදීමට නොහැකි වුණා, නමුත් ඇණවුමට බලපෑමක් නැත)."); }
   } finally { $("confirmOrderButton").disabled = false; $("confirmOrderButton").textContent = "ඔව්, ඇණවුම තහවුරු කරන්න"; }
 }
 
@@ -284,7 +298,7 @@ if (!configIsReady()) {
       const normalizedName = name.toLocaleLowerCase("si-LK");
       const orderDate = selectedOrderDate();
       const today = sriLankaToday();
-  const minimum = activeOrder?.date && activeOrder.date < today ? activeOrder.date : (activeOrder?.previousDate || previousSriLankaDate(today));
+  const minimum = previousSriLankaDate(today);
       if (orderDate < minimum) return showMessage("ඊයේ දිනයට පෙර දිනයක් තෝරාගත නොහැක.", "error");
       const id = await sha256(`${orderDate}|${normalizedName}|${phone}`);
       pendingOrder = { id, name, normalizedName, phone, quantity, mealType, unitPrice, totalPrice, orderDate };
