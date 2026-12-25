@@ -396,17 +396,3 @@ fieldset{border:0;padding:0;margin-left:0;margin-right:0}
 .heading-actions .contact-phone,.heading-actions .btn-install{margin:0!important;display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-height:36px!important;padding:6px 8px!important;font-size:.74rem!important;line-height:1.1;border-radius:999px!important}
 .heading-actions .btn-install[hidden]{display:none!important}
 .customer-heading .reminder-note{margin:8px auto 0;max-width:none;font-size:.8rem}
-
-/* Payments */
-.admin-page .admin-bottom-nav{grid-template-columns:repeat(4,1fr)}
-.payments-view,.admin-page:not(.show-orders) .manual-order-card{display:none}
-.show-payments #dashboard>:not(.payments-view){display:none!important}
-.show-payments .payments-view{display:block}
-.pay-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:center;font-size:12px}
-.pay-totals strong{display:block;font-size:15px}
-.pay-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.3)}
-.pay-row small{display:block;color:#c0303b}
-.pay-row.is-paid small{color:#16834a}
-.prev-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.3)}
-.prev-row strong{color:#c0303b;white-space:nowrap}
-.prev-row.is-paid strong{color:#16834a}

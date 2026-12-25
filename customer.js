@@ -1,13 +1,11 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, doc, getDoc, onSnapshot, setDoc, serverTimestamp, collection, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { customerBalances } from "./balances.js";
 import { initReminders, markOrdered } from "./customer-push.js";
 
 const $ = id => document.getElementById(id);
 const form = $("orderForm"), submitButton = $("submitButton");
 let dateChosenByUser = false;
-let prevKey = null, prevStops = [], prevRows = [], prevPaid = new Map(), paySettings = null;
 let db, activeOrder = null, unsubscribeOrder = null, unsubscribePublicOrders = null, publicOrdersDate = null, pendingOrder = null, customerOrderBlob = null;
 function showMessage(text, type = "success") {
   const box = $("formMessage"); box.textContent = text;
@@ -74,7 +72,6 @@ function updateCustomerDateRange() {
   input.min = minimum;
   if (!dateChosenByUser || !input.value || input.value < minimum) input.value = publicBoardDate(activeOrder || {});
   listenForPublicOrders(selectedOrderDate());
-  updatePreviousBoard();
   $("orderDate").textContent = activeOrder ? `ඇණවුම් දිනය: ${formatDate(selectedOrderDate())}` : "කරුණාකර පසුව නැවත බලන්න.";
 }
 function to12Hour(value) {
@@ -178,44 +175,6 @@ async function renderPublicOrders(rows, date) {
     image.src = url; image.dataset.objectUrl = url;
   }
 }
-function renderPrevious() {
-  const today = sriLankaToday();
-  const lastDay = prevRows.reduce((max, o) => o.orderDate < today && o.orderDate > max ? o.orderDate : max, "");
-  // Everyone who owes money, plus those who fully paid on the last order day.
-  const people = customerBalances(prevRows, prevPaid, today).filter(p => p.due || p.orders.some(o => o.orderDate === lastDay));
-  const money = n => `රු. ${n.toLocaleString("en-LK")}`;
-  $("prevList").replaceChildren(...people.map((p, i) => {
-    const row = document.createElement("div"); row.className = `prev-row${p.due ? "" : " is-paid"}`;
-    const name = document.createElement("span"); name.textContent = `${i + 1}. ${p.name}${p.due ? ` (${money(p.due)})` : ""}`;
-    if (p.old && p.today) {
-      const detail = document.createElement("small"); detail.style.display = "block";
-      detail.textContent = `පරණ හිඟ ${money(p.old)} + අද ${money(p.today)}`; name.append(detail);
-    }
-    const status = document.createElement("strong"); status.textContent = p.due ? "✕ ගෙවා නැත" : "✓ ගෙවා ඇත";
-    row.append(name, status); return row;
-  }));
-  $("prevBoard").hidden = !people.length;
-}
-// Payment board: visible during ordering hours, if the Admin has switched it on.
-function updatePreviousBoard() {
-  const today = sriLankaToday();
-  const show = Boolean(db && activeOrder && paySettings?.showToCustomer) && withinHours(activeOrder);
-  const key = show ? `${today}|${paySettings.arrearsFrom}` : null;
-  if (!show) $("prevBoard").hidden = true;
-  if (key === prevKey) return;
-  prevKey = key;
-  prevStops.forEach(stop => stop()); prevStops = [];
-  prevRows = []; prevPaid = new Map(); $("prevBoard").hidden = true;
-  if (!key) return;
-  $("prevDate").textContent = `${formatDate(today)} දක්වා ගෙවිය යුතු මුළු මුදල`;
-  const range = name => query(collection(db, name), where("orderDate", ">=", paySettings.arrearsFrom), where("orderDate", "<=", today));
-  let gotOrders = false, gotPaid = false;
-  const draw = () => { if (gotOrders && gotPaid) renderPrevious(); };
-  prevStops = [
-    onSnapshot(range("orders"), snap => { prevRows = snap.docs.map(d => ({ id: d.id, ...d.data() })); gotOrders = true; draw(); }, console.error),
-    onSnapshot(range("payments"), snap => { prevPaid = new Map(snap.docs.map(d => [d.id, d.data()])); gotPaid = true; draw(); }, console.error)
-  ];
-}
 function listenForPublicOrders(date) {
   if (!db || !date || publicOrdersDate === date) return;
   publicOrdersDate = date;
@@ -300,8 +259,6 @@ if (!configIsReady()) {
   try {
     const app = initializeApp(firebaseConfig); db = getFirestore(app);
     initReminders();
-    const setPaySettings = data => { paySettings = { showToCustomer: true, arrearsFrom: "", ...data }; updatePreviousBoard(); };
-    onSnapshot(doc(db, "settings", "payments"), snap => setPaySettings(snap.data()), () => setPaySettings());
     unsubscribeOrder = onSnapshot(doc(db, "settings", "activeOrder"), snapshot => setOrderState(snapshot.exists() ? snapshot.data() : null), error => {
       console.error(error); showMessage("ඇණවුම් තොරතුරු ලබාගැනීමට නොහැකි වුණා. Internet පරීක්ෂා කරන්න.", "error"); submitButton.disabled = true;
     });

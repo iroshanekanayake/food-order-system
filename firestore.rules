@@ -55,16 +55,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Payment display options set in the Admin app.
-    match /settings/payments {
-      allow read: if true;
-      allow create, update: if
-        request.resource.data.keys().hasOnly(['showToCustomer', 'arrearsFrom', 'updatedAt'])
-        && request.resource.data.showToCustomer is bool
-        && request.resource.data.arrearsFrom is string
-        && request.resource.data.updatedAt == request.time;
-    }
-
     match /orders/{orderId} {
       allow create: if
         request.resource.data.keys().hasAll([
@@ -109,18 +99,6 @@ service cloud.firestore {
       // Anyone who knows the site can potentially view or delete orders.
       allow read, delete: if true;
       allow update: if false;
-    }
-
-    // Payment marks (no-login edition: anyone who knows the site could change these).
-    match /payments/{orderId} {
-      allow read, delete: if true;
-      allow create, update: if
-        request.resource.data.keys().hasAll(['orderDate', 'paid', 'amount', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['orderDate', 'paid', 'amount', 'updatedAt'])
-        && request.resource.data.paid is bool
-        && request.resource.data.amount is number
-        && request.resource.data.orderDate == get(/databases/$(database)/documents/orders/$(orderId)).data.orderDate
-        && request.resource.data.updatedAt == request.time;
     }
 
     // Reminder status written only by the server (GitHub Action); the Admin app reads it.

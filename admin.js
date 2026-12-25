@@ -4,7 +4,6 @@ import {
   onSnapshot, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { openPayments } from "./payments.js";
 
 const $ = id => document.getElementById(id);
 function renderReminderStatus(data) {
@@ -96,7 +95,7 @@ function renderOrders() {
 }
 async function removeOrder(id) {
   if (!confirm("මෙම ඇණවුම මකා දැමීමට අවශ්‍යද?")) return;
-  try { await deleteDoc(doc(db, "orders", id)); deleteDoc(doc(db, "payments", id)).catch(() => {}); message("ඇණවුම මකා දැමුවා."); }
+  try { await deleteDoc(doc(db, "orders", id)); message("ඇණවුම මකා දැමුවා."); }
   catch (error) { alert("ඇණවුම මකා දැමීමට නොහැකි වුණා. " + error.message); }
 }
 function scheduleWindowState(settings) {
@@ -441,13 +440,6 @@ setInterval(() => { updateOrderStatus(); checkSriLankaDateRollover(); }, 10000);
 document.querySelectorAll("[data-admin-nav]").forEach(button => button.addEventListener("click", () => {
   document.querySelectorAll("[data-admin-nav]").forEach(item => item.classList.toggle("active", item === button));
   const destination = button.dataset.adminNav;
-  document.body.classList.toggle("show-payments", destination === "payments");
-  document.body.classList.toggle("show-orders", destination === "orders");
-  if (destination === "payments") {
-    openPayments(db, selectedDate || sriLankaToday());
-    window.scrollTo({ top: 0 });
-    return;
-  }
   if (destination === "settings") {
     const panel = $("settingsPanel");
     panel.hidden = !panel.hidden;
