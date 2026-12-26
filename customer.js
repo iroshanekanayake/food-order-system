@@ -59,18 +59,25 @@ function renderMealOptions() {
 }
 function canOrderNow() { return Boolean(activeOrder?.isOpen) && withinHours(activeOrder); }
 function selectedOrderDate() { return $("customerOrderDate").value || publicBoardDate(activeOrder || {}); }
+// Food date = the ORDER date + 1 day (not "today + 1"), so it stays right after midnight too.
+function nextDay(value) {
+  const [y, m, d] = value.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + 1));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+}
+function updateFoodDate() { $("foodDate").value = formatDate(nextDay(selectedOrderDate())); }
 function tomorrowDate() {
   const day = new Date(`${sriLankaToday()}T00:00:00Z`);
   day.setUTCDate(day.getUTCDate() + 1);
   return day.toISOString().slice(0, 10);
 }
 function updateCustomerDateRange() {
-  $("foodDate").value = formatDate(tomorrowDate());
   const input = $("customerOrderDate");
   const today = sriLankaToday();
   const minimum = previousSriLankaDate(today);
   input.min = minimum;
   if (!dateChosenByUser || !input.value || input.value < minimum) input.value = publicBoardDate(activeOrder || {});
+  updateFoodDate();
   listenForPublicOrders(selectedOrderDate());
   $("orderDate").textContent = activeOrder ? `ඇණවුම් දිනය: ${formatDate(selectedOrderDate())}` : "කරුණාකර පසුව නැවත බලන්න.";
 }
@@ -279,6 +286,7 @@ if (!configIsReady()) {
     $("customerOrderDate").addEventListener("change", () => {
       dateChosenByUser = true;
       hideConfirmation();
+      updateFoodDate();
       listenForPublicOrders(selectedOrderDate());
       $("orderDate").textContent = `ඇණවුම් දිනය: ${formatDate(selectedOrderDate())}`;
       showMessage(`තෝරාගත් දිනය: ${formatDate(selectedOrderDate())}`);
